@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cloth ERP Capture Helper</title>
+  <script>
+    const session = {
+      id: 'usr_admin_001',
+      name: 'Suresh Singhania',
+      username: 'admin',
+      email: 'admin@clotherp.local',
+      role: 'ADMIN',
+      avatar: 'SS',
+      branch: 'Central Headquarters'
+    };
+    try {
+      localStorage.setItem('clotherp_auth_session', JSON.stringify(session));
+    } catch(e) {}
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get('page') || 'dashboard.html';
+    window.location.replace(target);
+  </script>
+</head>
+<body style="background:#0f172a;color:#fff;font-family:sans-serif;padding:40px;">
+  <p>Authenticating Administrator session...</p>
+</body>
+</html>

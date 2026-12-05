@@ -77,6 +77,7 @@ D:\Cloth-ERP\obj\Debug\net10.0\refint\ClothERP.dll
 D:\Cloth-ERP\obj\Debug\net10.0\ClothERP.pdb
 D:\Cloth-ERP\obj\Debug\net10.0\ClothERP.genruntimeconfig.cache
 D:\Cloth-ERP\obj\Debug\net10.0\ref\ClothERP.dll
+<<<<<<< Updated upstream
 D:\bca7\dotnetproject\Cloth-ERP\bin\Debug\net10.0\ClothERP.staticwebassets.endpoints.json
 D:\bca7\dotnetproject\Cloth-ERP\bin\Debug\net10.0\ClothERP.exe
 D:\bca7\dotnetproject\Cloth-ERP\bin\Debug\net10.0\ClothERP.deps.json
@@ -244,3 +245,5 @@ D:\bca7\dotnetproject\Cloth-ERP\bin\Debug\net10.0\automated-payment-gateway\pack
 D:\bca7\dotnetproject\Cloth-ERP\bin\Debug\net10.0\automated-payment-gateway\public\vercel.json
 D:\bca7\dotnetproject\Cloth-ERP\bin\Debug\net10.0\automated-payment-gateway\skills-lock.json
 D:\bca7\dotnetproject\Cloth-ERP\bin\Debug\net10.0\automated-payment-gateway\vercel.json
+=======
+>>>>>>> Stashed changes
