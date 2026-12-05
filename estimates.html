@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estimates & Quotations — CLOTHERP Clothing Management Platform</title>
@@ -33,8 +52,8 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     
-    <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <!-- Custom Stylesheet with Cache Buster -->
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 
     <!-- html2pdf for Direct Client-side PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -102,7 +121,7 @@
                     <div class="glass-card hover-lift p-4 rounded-2xl border border-slate-800 space-y-1">
                         <span class="text-[11px] text-blue-400 font-medium">EasyPrint Engine</span>
                         <div class="text-2xl font-extrabold text-blue-300 font-mono">A4 Ready</div>
-                        <span class="text-[10px] text-slate-500">Print & PDF Download</span>
+                        <span class="text-[10px] text-slate-500">Print & A4 Format</span>
                     </div>
                 </div>
 
@@ -164,6 +183,135 @@
         </div>
     </div>
 
+    <!-- MODAL: EDIT ESTIMATE COURIER / TRANSPORT & UPI QR -->
+    <div id="estLogisticsModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card max-w-2xl w-full rounded-2xl border border-slate-700 shadow-2xl p-6 space-y-4 bg-slate-900">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="truck" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Courier / Transport &amp; UPI QR Options</h3>
+                        <p class="text-[11px] text-slate-400" id="estLogSubtitle">Update dispatch logistics &amp; QR settings for Estimate PDF</p>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseEstLogModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="estLogisticsForm" class="space-y-4 text-xs" novalidate>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="font-bold uppercase tracking-wider text-emerald-400 text-[11px]">Dispatch Mode</span>
+                    <select id="estLogModeSelect" class="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white font-semibold">
+                        <option value="Courier">Courier (BlueDart / DTDC / Delhivery)</option>
+                        <option value="Transport">Transport / Roadlines (LR &amp; Vehicle)</option>
+                        <option value="Local Delivery">Local Delivery</option>
+                        <option value="Self Pickup">Self Pickup</option>
+                    </select>
+                </div>
+
+                <!-- Courier Fields -->
+                <div id="estCourierGroup" class="p-3 rounded-xl bg-blue-950/20 border border-blue-800/40 grid grid-cols-1 sm:grid-cols-2 gap-3 hidden">
+                    <div>
+                        <label class="block text-blue-300 font-semibold mb-1">Courier Company</label>
+                        <input type="text" id="estCourierName" placeholder="e.g. BlueDart / DTDC" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="block text-blue-300 font-semibold mb-1">Docket / AWB #</label>
+                        <input type="text" id="estDocketNo" placeholder="e.g. BD-9920144" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-blue-300 font-semibold mb-1">Dispatch Date</label>
+                        <input type="date" id="estCourierDate" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-blue-300 font-semibold mb-1">Courier Charges (₹)</label>
+                        <input type="number" min="0" step="0.01" id="estCourierCharges" value="0" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                </div>
+
+                <!-- Transport Fields -->
+                <div id="estTransportGroup" class="p-3 rounded-xl bg-emerald-950/20 border border-emerald-800/40 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-emerald-300 font-semibold mb-1">Transport Name</label>
+                        <input type="text" id="estTransportName" placeholder="e.g. Shree Transport" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="block text-emerald-300 font-semibold mb-1">LR Number</label>
+                        <input type="text" id="estLrNumber" placeholder="e.g. LR-123456" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-emerald-300 font-semibold mb-1">Vehicle Number</label>
+                        <input type="text" id="estVehicleNo" placeholder="e.g. GJ-01-BT-4421" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-emerald-300 font-semibold mb-1">Driver Name</label>
+                        <input type="text" id="estDriverName" placeholder="Driver name" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="block text-emerald-300 font-semibold mb-1">Driver Mobile</label>
+                        <input type="text" id="estDriverMobile" placeholder="+91 98..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-emerald-300 font-semibold mb-1">Freight Charges (₹)</label>
+                        <input type="number" min="0" step="0.01" id="estFreightCharges" value="0" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Merchant UPI ID (for Estimate QR)</label>
+                        <input type="text" id="estUpiId" placeholder="e.g. clotherp@barodampay" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Estimate Notes / Remarks</label>
+                        <input type="text" id="estNotes" placeholder="Optional remarks..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" id="btnCancelEstLogModal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shadow">Save &amp; Update PDF</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ESTIMATE SCAN & PAY UPI QR -->
+    <div id="estQrModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card max-w-sm w-full rounded-2xl border border-slate-700 shadow-2xl p-6 space-y-4 bg-slate-900">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div>
+                    <h3 class="text-sm font-bold text-white">Scan &amp; Pay Estimate (UPI QR)</h3>
+                    <p class="text-[11px] text-slate-400" id="estQrTitle">EST-2026-0001</p>
+                </div>
+                <button type="button" id="btnCloseEstQrModal" class="p-1 rounded-lg text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <label class="text-slate-300 font-semibold">Payment Amount (₹)</label>
+                    <div class="flex space-x-1">
+                        <button type="button" id="btnEstQrFull" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold">Full</button>
+                        <button type="button" id="btnEstQrHalf" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[10px] font-semibold">50%</button>
+                    </div>
+                </div>
+                <input type="number" id="estQrAmountInput" min="1" step="0.01" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+            </div>
+
+            <div class="p-4 rounded-xl bg-white text-slate-900 flex flex-col items-center space-y-2">
+                <div id="estQrSvgWrap" class="p-1.5 border border-slate-200 rounded-lg bg-white"></div>
+                <div class="text-xs font-extrabold text-emerald-700 font-mono" id="estQrAmountDisplay">₹0.00</div>
+                <div class="text-[10px] text-slate-500 font-mono" id="estQrUpiDisplay">clotherp@barodampay</div>
+                <div class="text-[10px] text-slate-600 text-center">Scan with GPay / PhonePe / Paytm — Amount auto-filled</div>
+            </div>
+        </div>
+    </div>
+
     <!-- SCRIPT HANDLING -->
     <script type="module">
         import { requireAuth } from './assets/js/utils/authGuard.js';
@@ -172,10 +320,12 @@
         import { customerService } from './assets/js/services/customerService.js';
         import { productStore } from './assets/js/services/productStore.js';
         import { initSidebar } from './assets/js/components/sidebar.js';
-        import { initTopbar } from './assets/js/components/topbar.js';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
         import { PERMISSIONS } from './assets/js/config/permissions.js';
-        import { easyPrintService } from './assets/js/services/easyPrintService.js';
+        import { easyPrintService } from './assets/js/services/easyPrintService.js?v=5.4';
         import { openEasyPrint } from './assets/js/components/easyPrintModal.js';
+        import { generateQrSvg, buildUpiPaymentUri } from './assets/js/utils/qrCode.js';
+        import { companySettingsService } from './assets/js/services/companySettingsService.js';
 
         const user = requireAuth({ requiredPermission: PERMISSIONS.SALES_VIEW });
         if (!user) throw new Error('Auth required');
@@ -383,12 +533,18 @@
                     <td class="py-3 px-3 text-slate-400 font-mono">${est.date}</td>
                     <td class="py-3 px-3 text-amber-300 font-mono font-medium">${est.validUntil}</td>
                     <td class="py-3 px-4 text-right">
-                        <div class="flex items-center justify-end space-x-1.5">
+                        <div class="flex items-center justify-end space-x-1">
+                            <button type="button" class="btn-courier-estimate p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition" data-id="${est.id}" title="Courier / Transport &amp; UPI QR Options">
+                                <i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            </button>
+                            <button type="button" class="btn-qr-estimate p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition" data-id="${est.id}" title="Scan &amp; Pay UPI QR">
+                                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-amber-400"></i>
+                            </button>
+                            <button type="button" class="btn-download-estimate p-1.5 rounded-lg text-slate-400 hover:text-emerald-300 hover:bg-slate-800 transition" data-id="${est.id}" title="Download Estimate PDF">
+                                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-300"></i>
+                            </button>
                             <button type="button" class="btn-print-estimate p-1.5 rounded-lg text-slate-400 hover:text-indigo-400 hover:bg-slate-800 transition" data-id="${est.id}" title="Print Estimate PDF">
                                 <i data-lucide="printer" class="w-3.5 h-3.5 text-indigo-400"></i>
-                            </button>
-                            <button type="button" class="btn-download-estimate p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-800 transition" data-id="${est.id}" title="Download Estimate PDF">
-                                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
                             </button>
                             <button type="button" class="btn-preview-estimate p-1.5 rounded-lg text-slate-400 hover:text-blue-400 hover:bg-slate-800 transition" data-id="${est.id}" title="Open Full EasyPrint Preview">
                                 <i data-lucide="eye" class="w-3.5 h-3.5 text-blue-400"></i>
@@ -402,28 +558,23 @@
             attachRowActions();
         }
 
+        let activeEditEst = null;
+        let activeQrEst = null;
+
         function attachRowActions() {
+            document.querySelectorAll('.btn-download-estimate').forEach(btn => {
+                btn.onclick = async () => {
+                    const id = btn.getAttribute('data-id');
+                    const est = allEstimates.find(e => e.id === id);
+                    if (est) await easyPrintService.downloadPdf(est, 'ESTIMATE');
+                };
+            });
+
             document.querySelectorAll('.btn-print-estimate').forEach(btn => {
                 btn.onclick = () => {
                     const id = btn.getAttribute('data-id');
                     const est = allEstimates.find(e => e.id === id);
                     if (est) easyPrintService.print(est, 'ESTIMATE');
-                };
-            });
-
-            document.querySelectorAll('.btn-download-estimate').forEach(btn => {
-                btn.onclick = async () => {
-                    const id = btn.getAttribute('data-id');
-                    const est = allEstimates.find(e => e.id === id);
-                    if (est) {
-                        btn.innerHTML = '<span class="animate-spin text-[10px]">⌛</span>';
-                        try {
-                            await easyPrintService.downloadPdf(est, 'ESTIMATE');
-                        } finally {
-                            btn.innerHTML = '<i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>';
-                            if (window.lucide) lucide.createIcons();
-                        }
-                    }
                 };
             });
 
@@ -434,7 +585,119 @@
                     if (est) openEasyPrint(est, 'ESTIMATE');
                 };
             });
+
+            document.querySelectorAll('.btn-courier-estimate').forEach(btn => {
+                btn.onclick = () => {
+                    const id = btn.getAttribute('data-id');
+                    const est = allEstimates.find(e => e.id === id);
+                    if (!est) return;
+                    activeEditEst = est;
+                    const del = est.delivery || {};
+                    const mode = del.method || 'Courier';
+                    document.getElementById('estLogSubtitle').textContent = `${est.estimateNumber} • ${est.customerName}`;
+                    document.getElementById('estLogModeSelect').value = mode;
+                    document.getElementById('estCourierName').value = del.courierName || '';
+                    document.getElementById('estDocketNo').value = del.docketNumber || '';
+                    document.getElementById('estCourierDate').value = del.courierDate || est.date || '';
+                    document.getElementById('estCourierCharges').value = del.courierCharges || 0;
+                    document.getElementById('estTransportName').value = del.transportName || '';
+                    document.getElementById('estLrNumber').value = del.lrNumber || '';
+                    document.getElementById('estVehicleNo').value = del.vehicleNumber || '';
+                    document.getElementById('estDriverName').value = del.driverName || '';
+                    document.getElementById('estDriverMobile').value = del.driverMobile || '';
+                    document.getElementById('estFreightCharges').value = del.freightCharges || 0;
+                    const baseSettings = companySettingsService.getSettings();
+                    document.getElementById('estUpiId').value = est.upiId || baseSettings.bankDetails?.upiId || 'clotherp@barodampay';
+                    document.getElementById('estNotes').value = est.notes || '';
+                    toggleEstLogGroups();
+                    document.getElementById('estLogisticsModal').classList.remove('hidden');
+                };
+            });
+
+            document.querySelectorAll('.btn-qr-estimate').forEach(btn => {
+                btn.onclick = () => {
+                    const id = btn.getAttribute('data-id');
+                    const est = allEstimates.find(e => e.id === id);
+                    if (!est) return;
+                    activeQrEst = est;
+                    document.getElementById('estQrTitle').textContent = `${est.estimateNumber} • ${est.customerName}`;
+                    document.getElementById('estQrAmountInput').value = est.grandTotal || 0;
+                    renderEstQr();
+                    document.getElementById('estQrModal').classList.remove('hidden');
+                };
+            });
         }
+
+        function toggleEstLogGroups() {
+            const mode = document.getElementById('estLogModeSelect').value;
+            document.getElementById('estCourierGroup').classList.toggle('hidden', mode !== 'Courier');
+            document.getElementById('estTransportGroup').classList.toggle('hidden', mode === 'Courier' || mode === 'Self Pickup');
+        }
+
+        function renderEstQr() {
+            if (!activeQrEst) return;
+            const amt = parseFloat(document.getElementById('estQrAmountInput').value) || 0;
+            const baseSettings = companySettingsService.getSettings();
+            const upiId = activeQrEst.upiId || baseSettings.bankDetails?.upiId || 'clotherp@barodampay';
+            const uri = buildUpiPaymentUri({
+                upiId,
+                payeeName: baseSettings.companyName || 'CLOTHERP',
+                amount: amt,
+                invoiceNumber: activeQrEst.estimateNumber,
+                note: `Estimate ${activeQrEst.estimateNumber}`
+            });
+            document.getElementById('estQrSvgWrap').innerHTML = generateQrSvg(uri, 140);
+            document.getElementById('estQrAmountDisplay').textContent = `₹${amt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            document.getElementById('estQrUpiDisplay').textContent = upiId;
+        }
+
+        document.getElementById('estLogModeSelect')?.addEventListener('change', toggleEstLogGroups);
+        document.getElementById('btnCloseEstLogModal')?.addEventListener('click', () => document.getElementById('estLogisticsModal').classList.add('hidden'));
+        document.getElementById('btnCancelEstLogModal')?.addEventListener('click', () => document.getElementById('estLogisticsModal').classList.add('hidden'));
+        document.getElementById('estLogisticsForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!activeEditEst) return;
+            const mode = document.getElementById('estLogModeSelect').value;
+            const trackingRef = mode === 'Courier'
+                ? (document.getElementById('estDocketNo').value.trim() || document.getElementById('estCourierName').value.trim())
+                : (document.getElementById('estLrNumber').value.trim() || document.getElementById('estTransportName').value.trim());
+
+            activeEditEst.delivery = {
+                ...(activeEditEst.delivery || {}),
+                method: mode,
+                trackingReference: trackingRef,
+                courierName: document.getElementById('estCourierName').value.trim(),
+                docketNumber: document.getElementById('estDocketNo').value.trim(),
+                courierDate: document.getElementById('estCourierDate').value,
+                courierCharges: parseFloat(document.getElementById('estCourierCharges').value) || 0,
+                transportName: document.getElementById('estTransportName').value.trim(),
+                lrNumber: document.getElementById('estLrNumber').value.trim(),
+                vehicleNumber: document.getElementById('estVehicleNo').value.trim().toUpperCase(),
+                driverName: document.getElementById('estDriverName').value.trim(),
+                driverMobile: document.getElementById('estDriverMobile').value.trim(),
+                freightCharges: parseFloat(document.getElementById('estFreightCharges').value) || 0
+            };
+            activeEditEst.upiId = document.getElementById('estUpiId').value.trim();
+            activeEditEst.notes = document.getElementById('estNotes').value.trim();
+            saveEstimates(allEstimates);
+            document.getElementById('estLogisticsModal').classList.add('hidden');
+            renderTable();
+        });
+
+        document.getElementById('btnCloseEstQrModal')?.addEventListener('click', () => document.getElementById('estQrModal').classList.add('hidden'));
+        document.getElementById('estQrAmountInput')?.addEventListener('input', renderEstQr);
+        document.getElementById('btnEstQrFull')?.addEventListener('click', () => {
+            if (activeQrEst) {
+                document.getElementById('estQrAmountInput').value = activeQrEst.grandTotal || 0;
+                renderEstQr();
+            }
+        });
+        document.getElementById('btnEstQrHalf')?.addEventListener('click', () => {
+            if (activeQrEst) {
+                document.getElementById('estQrAmountInput').value = ((activeQrEst.grandTotal || 0) / 2).toFixed(2);
+                renderEstQr();
+            }
+        });
     </script>
 </body>
 </html>

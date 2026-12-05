@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CLOTHERP — Premium Clothing Business & Inventory Management ERP</title>
@@ -47,13 +66,14 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <!-- Custom CSS with Cache Buster -->
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 </head>
 <body class="bg-[#090D16] text-slate-100 antialiased selection:bg-blue-600 selection:text-white bg-grid-pattern overflow-x-hidden min-h-screen">
 
     <!-- 1. NAVBAR -->
     <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-transparent py-4">
+
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between">
                 <!-- Brand Logo / Wordmark -->
@@ -76,7 +96,18 @@
                 </nav>
 
                 <!-- Desktop CTA Actions -->
-                <div class="hidden md:flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-3">
+                    <!-- Theme Toggle Button -->
+                    <button 
+                        id="btnLandingThemeToggle" 
+                        type="button" 
+                        class="theme-toggle-btn p-2 rounded-xl transition focus:outline-none flex items-center justify-center w-9 h-9" 
+                        title="Switch to Light Mode"
+                    >
+                        <span id="landingThemeIconMount" class="flex items-center justify-center">
+                            <i data-lucide="moon" class="w-4 h-4 text-white"></i>
+                        </span>
+                    </button>
                     <a href="./login.html" class="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 rounded-lg transition-colors border border-transparent hover:border-slate-700">
                         Login
                     </a>
@@ -121,9 +152,9 @@
             <!-- Hero Content -->
             <div class="text-center max-w-4xl mx-auto" data-aos="fade-up" data-aos-duration="800">
                 <!-- Trust / Capability Pill -->
-                <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/80 text-xs text-blue-300 mb-6 shadow-inner">
+                <div class="hero-trust-pill inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full mb-6 shadow-md" style="background-color: #0F172A !important; border: 1px solid #334155 !important; color: #BAE6FD !important;">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-indicator"></span>
-                    <span class="font-medium tracking-wide">Built for modern clothing retail & wholesale businesses</span>
+                    <span class="font-medium tracking-wide" style="color: #BAE6FD !important;">Built for modern clothing retail & wholesale businesses</span>
                 </div>
 
                 <!-- Hero Headline -->
@@ -141,16 +172,16 @@
 
                 <!-- Hero CTA Buttons -->
                 <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="./login.html" class="btn-primary w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-base shadow-xl shadow-blue-600/25 transition-all flex items-center justify-center space-x-2">
+                    <a href="./login.html" class="btn-primary w-full sm:w-auto px-8 py-3.5 rounded-xl text-white font-semibold text-base shadow-xl transition-all flex items-center justify-center space-x-2">
                         <span>Sign In / Enter ERP</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </a>
-                    <a href="./invoice-print.html?id=sal_301&type=invoice" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-semibold text-base border border-blue-500/40 transition-all flex items-center justify-center space-x-2">
-                        <i data-lucide="printer" class="w-4 h-4 text-blue-400"></i>
+                    <a href="./invoice-print.html?id=sal_301&type=invoice" class="hero-btn-blue w-full sm:w-auto px-6 py-3.5 rounded-xl font-semibold text-base transition-all flex items-center justify-center space-x-2">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
                         <span>EasyPrint PDF Module</span>
                     </a>
-                    <a href="./estimates.html" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 hover:text-white font-semibold text-base border border-slate-700 transition-all flex items-center justify-center space-x-2">
-                        <i data-lucide="file-text" class="w-4 h-4 text-indigo-400"></i>
+                    <a href="./estimates.html" class="hero-btn-neutral w-full sm:w-auto px-6 py-3.5 rounded-xl font-semibold text-base transition-all flex items-center justify-center space-x-2">
+                        <i data-lucide="file-text" class="w-4 h-4"></i>
                         <span>Estimates & Quotations</span>
                     </a>
                 </div>
@@ -158,10 +189,10 @@
 
             <!-- 3. ERP DASHBOARD PREVIEW -->
             <div class="mt-16 sm:mt-20" data-aos="fade-up" data-aos-delay="200" data-aos-duration="1000">
-                <div class="relative mx-auto rounded-2xl p-2 sm:p-3 bg-gradient-to-b from-slate-700/50 to-slate-900/80 border border-slate-700/80 shadow-2xl shadow-black/80">
+                <div class="mockup-window-frame relative mx-auto rounded-2xl p-2 sm:p-3 bg-gradient-to-b from-slate-700/50 to-slate-900/80 border border-slate-700/80 shadow-2xl">
                     
                     <!-- App Window Top Bar -->
-                    <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 rounded-t-xl border-b border-slate-800">
+                    <div class="mockup-top-bar flex items-center justify-between px-4 py-2.5 bg-slate-900 rounded-t-xl border-b border-slate-800">
                         <div class="flex items-center space-x-2">
                             <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
                             <div class="w-3 h-3 rounded-full bg-amber-500/80"></div>
@@ -174,20 +205,20 @@
                     </div>
 
                     <!-- Dashboard Layout Mockup -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 bg-slate-950 rounded-b-xl overflow-hidden min-h-[540px]">
+                    <div class="mockup-body grid grid-cols-1 lg:grid-cols-12 bg-slate-950 rounded-b-xl overflow-hidden min-h-[540px]">
                         
                         <!-- Sidebar Mockup -->
-                        <div class="hidden lg:flex lg:col-span-3 xl:col-span-2 bg-slate-900/90 border-r border-slate-800/80 p-4 flex-col justify-between">
+                        <div class="mockup-sidebar hidden lg:flex lg:col-span-3 xl:col-span-2 bg-slate-900/90 border-r border-slate-800/80 p-4 flex-col justify-between">
                             <div class="space-y-6">
                                 <div class="flex items-center space-x-2.5 px-2 py-1.5">
                                     <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white">
-                                        <i data-lucide="shirt" class="w-4 h-4"></i>
+                                        <i data-lucide="shirt" class="w-4 h-4 text-white"></i>
                                     </div>
                                     <span class="font-bold text-sm tracking-wide text-white">Store Hub #01</span>
                                 </div>
 
                                 <nav class="space-y-1 text-xs font-medium">
-                                    <a href="javascript:void(0)" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-blue-600/15 text-blue-400 border border-blue-500/30">
+                                    <a href="javascript:void(0)" class="nav-active flex items-center space-x-3 px-3 py-2 rounded-lg bg-blue-600/15 text-blue-400 border border-blue-500/30">
                                         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                                         <span>Dashboard</span>
                                     </a>
@@ -258,58 +289,58 @@
                             <!-- 4 Key Stat Cards -->
                             <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                                 <!-- Today's Sales -->
-                                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition">
-                                    <div class="flex items-center justify-between text-slate-400 text-xs">
+                                <div class="mockup-card p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 transition">
+                                    <div class="flex items-center justify-between stat-lbl text-xs">
                                         <span>Today's Sales</span>
-                                        <div class="p-1 rounded bg-blue-500/10 text-blue-400">
+                                        <div class="p-1 rounded bg-blue-500/10 text-blue-500">
                                             <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
                                         </div>
                                     </div>
-                                    <div class="mt-2 text-lg sm:text-xl font-extrabold text-white font-mono">₹84,200</div>
-                                    <div class="mt-1 flex items-center text-[10px] text-emerald-400">
+                                    <div class="mt-2 text-lg sm:text-xl font-extrabold stat-val font-mono">₹84,200</div>
+                                    <div class="mt-1 flex items-center text-[10px] text-emerald-500 font-medium">
                                         <i data-lucide="arrow-up-right" class="w-3 h-3 mr-0.5"></i>
                                         <span>+14.2% vs yesterday</span>
                                     </div>
                                 </div>
 
                                 <!-- Today's Purchase -->
-                                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition">
-                                    <div class="flex items-center justify-between text-slate-400 text-xs">
+                                <div class="mockup-card p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 transition">
+                                    <div class="flex items-center justify-between stat-lbl text-xs">
                                         <span>Today's Purchase</span>
-                                        <div class="p-1 rounded bg-indigo-500/10 text-indigo-400">
+                                        <div class="p-1 rounded bg-indigo-500/10 text-indigo-500">
                                             <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
                                         </div>
                                     </div>
-                                    <div class="mt-2 text-lg sm:text-xl font-extrabold text-white font-mono">₹52,000</div>
-                                    <div class="mt-1 text-[10px] text-slate-400">
+                                    <div class="mt-2 text-lg sm:text-xl font-extrabold stat-val font-mono">₹52,000</div>
+                                    <div class="mt-1 text-[10px] stat-lbl">
                                         <span>3 Consignments received</span>
                                     </div>
                                 </div>
 
                                 <!-- Total Stock -->
-                                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition">
-                                    <div class="flex items-center justify-between text-slate-400 text-xs">
+                                <div class="mockup-card p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 transition">
+                                    <div class="flex items-center justify-between stat-lbl text-xs">
                                         <span>Total Stock</span>
-                                        <div class="p-1 rounded bg-emerald-500/10 text-emerald-400">
+                                        <div class="p-1 rounded bg-emerald-500/10 text-emerald-500">
                                             <i data-lucide="layers" class="w-3.5 h-3.5"></i>
                                         </div>
                                     </div>
-                                    <div class="mt-2 text-lg sm:text-xl font-extrabold text-white font-mono">14,820 <span class="text-xs font-normal text-slate-400">pcs</span></div>
-                                    <div class="mt-1 text-[10px] text-slate-400">
+                                    <div class="mt-2 text-lg sm:text-xl font-extrabold stat-val font-mono">14,820 <span class="text-xs font-normal opacity-75">pcs</span></div>
+                                    <div class="mt-1 text-[10px] stat-lbl">
                                         <span>94.2% variants active</span>
                                     </div>
                                 </div>
 
                                 <!-- Today's Profit -->
-                                <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 transition">
-                                    <div class="flex items-center justify-between text-slate-400 text-xs">
+                                <div class="mockup-card p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 transition">
+                                    <div class="flex items-center justify-between stat-lbl text-xs">
                                         <span>Today's Profit</span>
-                                        <div class="p-1 rounded bg-amber-500/10 text-amber-400">
+                                        <div class="p-1 rounded bg-amber-500/10 text-amber-500">
                                             <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
                                         </div>
                                     </div>
-                                    <div class="mt-2 text-lg sm:text-xl font-extrabold text-amber-300 font-mono">₹21,450</div>
-                                    <div class="mt-1 text-[10px] text-slate-400">
+                                    <div class="mt-2 text-lg sm:text-xl font-extrabold text-amber-500 font-mono">₹21,450</div>
+                                    <div class="mt-1 text-[10px] stat-lbl">
                                         <span>25.4% estimated gross</span>
                                     </div>
                                 </div>
@@ -319,13 +350,13 @@
                             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
                                 
                                 <!-- Mini Sales Trend Chart -->
-                                <div class="lg:col-span-2 p-4 rounded-xl bg-slate-900/70 border border-slate-800">
+                                <div class="mockup-card lg:col-span-2 p-4 rounded-xl bg-slate-900/70 border border-slate-800">
                                     <div class="flex items-center justify-between mb-3">
                                         <div class="flex items-center space-x-2">
-                                            <span class="text-xs font-semibold text-slate-200">Intraday Hourly Sales Trend</span>
-                                            <span class="px-1.5 py-0.5 text-[9px] bg-blue-500/20 text-blue-300 rounded font-mono">LIVE POS SYNC</span>
+                                            <span class="text-xs font-semibold card-heading">Intraday Hourly Sales Trend</span>
+                                            <span class="px-1.5 py-0.5 text-[9px] bg-blue-500/20 text-blue-500 rounded font-mono font-semibold">LIVE POS SYNC</span>
                                         </div>
-                                        <span class="text-xs font-mono text-slate-400">Peak: 8 PM</span>
+                                        <span class="text-xs font-mono stat-lbl">Peak: 8 PM</span>
                                     </div>
                                     <div class="h-44 w-full">
                                         <canvas id="heroMiniChart"></canvas>
@@ -335,50 +366,50 @@
                                 <!-- Low Stock & Shipment Status Widget -->
                                 <div class="space-y-4">
                                     <!-- Low Stock Alert -->
-                                    <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+                                    <div class="mockup-card p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
                                         <div class="flex items-center justify-between text-xs">
-                                            <span class="font-semibold text-slate-200 flex items-center">
-                                                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400 mr-1.5"></i>
+                                            <span class="font-semibold card-heading flex items-center">
+                                                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-500 mr-1.5"></i>
                                                 Variant Alerts
                                             </span>
-                                            <span class="text-[10px] text-amber-400 font-medium">3 low stock</span>
+                                            <span class="text-[10px] text-amber-500 font-medium">3 low stock</span>
                                         </div>
                                         <div class="space-y-1.5 text-xs">
-                                            <div class="flex justify-between items-center p-1.5 bg-slate-950/60 rounded border border-slate-800/80">
+                                            <div class="mockup-sub-card flex justify-between items-center p-2 rounded border">
                                                 <div>
-                                                    <div class="font-medium text-slate-200">Cotton Shirt (Black/XL)</div>
-                                                    <div class="text-[10px] text-slate-500 font-mono">SKU: SH-BLK-XL</div>
+                                                    <div class="font-medium item-title">Cotton Shirt (Black/XL)</div>
+                                                    <div class="text-[10px] item-sub font-mono">SKU: SH-BLK-XL</div>
                                                 </div>
-                                                <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-mono text-[11px] font-bold">3 left</span>
+                                                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-mono text-[11px] font-bold">3 left</span>
                                             </div>
-                                            <div class="flex justify-between items-center p-1.5 bg-slate-950/60 rounded border border-slate-800/80">
+                                            <div class="mockup-sub-card flex justify-between items-center p-2 rounded border">
                                                 <div>
-                                                    <div class="font-medium text-slate-200">Slim Pant (Blue/32)</div>
-                                                    <div class="text-[10px] text-slate-500 font-mono">SKU: PT-BLU-32</div>
+                                                    <div class="font-medium item-title">Slim Pant (Blue/32)</div>
+                                                    <div class="text-[10px] item-sub font-mono">SKU: PT-BLU-32</div>
                                                 </div>
-                                                <span class="px-2 py-0.5 rounded bg-red-500/10 text-red-400 font-mono text-[11px] font-bold">1 left</span>
+                                                <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-mono text-[11px] font-bold">1 left</span>
                                             </div>
                                         </div>
                                     </div>
 
                                     <!-- Live Shipment Status -->
-                                    <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                                    <div class="mockup-card p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
                                         <div class="flex items-center justify-between text-xs mb-2">
-                                            <span class="font-semibold text-slate-200 flex items-center">
-                                                <i data-lucide="truck" class="w-3.5 h-3.5 text-blue-400 mr-1.5"></i>
+                                            <span class="font-semibold card-heading flex items-center">
+                                                <i data-lucide="truck" class="w-3.5 h-3.5 text-blue-500 mr-1.5"></i>
                                                 Active Dispatch
                                             </span>
-                                            <span class="text-[10px] font-mono text-slate-400">LR #123456</span>
+                                            <span class="text-[10px] font-mono stat-lbl">LR #123456</span>
                                         </div>
-                                        <div class="p-2 bg-slate-950/60 rounded border border-slate-800/80 text-xs space-y-1">
+                                        <div class="mockup-sub-card p-2 rounded border text-xs space-y-1">
                                             <div class="flex justify-between">
-                                                <span class="text-slate-400">Transporter:</span>
-                                                <span class="text-slate-200 font-medium">Shree Transport</span>
+                                                <span class="item-sub">Transporter:</span>
+                                                <span class="item-title font-medium">Shree Transport</span>
                                             </div>
                                             <div class="flex justify-between">
-                                                <span class="text-slate-400">Status:</span>
-                                                <span class="text-blue-400 font-semibold flex items-center">
-                                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400 mr-1 animate-pulse"></span>
+                                                <span class="item-sub">Status:</span>
+                                                <span class="text-blue-500 font-semibold flex items-center">
+                                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1 animate-pulse"></span>
                                                     In Transit
                                                 </span>
                                             </div>
@@ -583,7 +614,7 @@
                 <!-- Step 1: Product -->
                 <div class="glass-card p-4 rounded-xl flex flex-col items-center text-center relative step-connector" data-aos="fade-up" data-aos-delay="50">
                     <div class="w-7 h-7 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/40 font-mono text-xs font-bold flex items-center justify-center mb-3">1</div>
-                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-blue-400 flex items-center justify-center mb-2">
+                    <div class="workflow-step-icon-box step-icon-1 w-11 h-11 rounded-xl flex items-center justify-center mb-2 shadow-sm">
                         <i data-lucide="tag" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-sm text-slate-100">Product</h3>
@@ -593,7 +624,7 @@
                 <!-- Step 2: Inventory -->
                 <div class="glass-card p-4 rounded-xl flex flex-col items-center text-center relative step-connector" data-aos="fade-up" data-aos-delay="100">
                     <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono text-xs font-bold flex items-center justify-center mb-3">2</div>
-                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-emerald-400 flex items-center justify-center mb-2">
+                    <div class="workflow-step-icon-box step-icon-2 w-11 h-11 rounded-xl flex items-center justify-center mb-2 shadow-sm">
                         <i data-lucide="boxes" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-sm text-slate-100">Inventory</h3>
@@ -603,7 +634,7 @@
                 <!-- Step 3: Purchase / Sales -->
                 <div class="glass-card p-4 rounded-xl flex flex-col items-center text-center relative step-connector" data-aos="fade-up" data-aos-delay="150">
                     <div class="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/40 font-mono text-xs font-bold flex items-center justify-center mb-3">3</div>
-                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-indigo-400 flex items-center justify-center mb-2">
+                    <div class="workflow-step-icon-box step-icon-3 w-11 h-11 rounded-xl flex items-center justify-center mb-2 shadow-sm">
                         <i data-lucide="repeat" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-sm text-slate-100">Purchase & Sale</h3>
@@ -613,7 +644,7 @@
                 <!-- Step 4: Payment -->
                 <div class="glass-card p-4 rounded-xl flex flex-col items-center text-center relative step-connector" data-aos="fade-up" data-aos-delay="200">
                     <div class="w-7 h-7 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono text-xs font-bold flex items-center justify-center mb-3">4</div>
-                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-amber-400 flex items-center justify-center mb-2">
+                    <div class="workflow-step-icon-box step-icon-4 w-11 h-11 rounded-xl flex items-center justify-center mb-2 shadow-sm">
                         <i data-lucide="credit-card" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-sm text-slate-100">Payment</h3>
@@ -623,7 +654,7 @@
                 <!-- Step 5: Shipment -->
                 <div class="glass-card p-4 rounded-xl flex flex-col items-center text-center relative step-connector" data-aos="fade-up" data-aos-delay="250">
                     <div class="w-7 h-7 rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/40 font-mono text-xs font-bold flex items-center justify-center mb-3">5</div>
-                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-sky-400 flex items-center justify-center mb-2">
+                    <div class="workflow-step-icon-box step-icon-5 w-11 h-11 rounded-xl flex items-center justify-center mb-2 shadow-sm">
                         <i data-lucide="truck" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-sm text-slate-100">Shipment</h3>
@@ -633,7 +664,7 @@
                 <!-- Step 6: Tracking -->
                 <div class="glass-card p-4 rounded-xl flex flex-col items-center text-center relative step-connector" data-aos="fade-up" data-aos-delay="300">
                     <div class="w-7 h-7 rounded-full bg-teal-500/20 text-teal-400 border border-teal-500/40 font-mono text-xs font-bold flex items-center justify-center mb-3">6</div>
-                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-teal-400 flex items-center justify-center mb-2">
+                    <div class="workflow-step-icon-box step-icon-6 w-11 h-11 rounded-xl flex items-center justify-center mb-2 shadow-sm">
                         <i data-lucide="navigation" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-sm text-slate-100">Tracking</h3>
@@ -643,7 +674,7 @@
                 <!-- Step 7: Reports -->
                 <div class="glass-card p-4 rounded-xl flex flex-col items-center text-center relative step-connector-last" data-aos="fade-up" data-aos-delay="350">
                     <div class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-400 border border-purple-500/40 font-mono text-xs font-bold flex items-center justify-center mb-3">7</div>
-                    <div class="w-10 h-10 rounded-lg bg-slate-800 text-purple-400 flex items-center justify-center mb-2">
+                    <div class="workflow-step-icon-box step-icon-7 w-11 h-11 rounded-xl flex items-center justify-center mb-2 shadow-sm">
                         <i data-lucide="pie-chart" class="w-5 h-5"></i>
                     </div>
                     <h3 class="font-bold text-sm text-slate-100">Reports</h3>
@@ -1104,14 +1135,19 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-800">
                     <div>
                         <div class="flex items-center space-x-3">
-                            <span class="text-lg font-bold text-white font-mono">Order #ORD-00125</span>
-                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20">
+                            <span class="text-xl font-extrabold text-white font-mono tracking-tight">Order #ORD-00125</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold" style="background-color: #ECFDF5 !important; border: 1.5px solid #A7F3D0 !important; color: #065F46 !important;">
                                 ₹2,730 Paid
                             </span>
                         </div>
-                        <p class="text-xs text-slate-400 mt-1">Recipient: <strong class="text-slate-200">Rahul</strong> | Placed on 28 Aug 2026</p>
+                        <p class="text-xs text-slate-400 mt-1.5 flex items-center gap-1.5">
+                            <span>Recipient:</span>
+                            <strong class="text-slate-100 font-semibold">Rahul</strong>
+                            <span class="text-slate-500">•</span>
+                            <span>Placed on 28 Aug 2026</span>
+                        </p>
                     </div>
-                    <button data-route="/track-order" class="btn-primary px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition">
+                    <button data-route="/track-order" class="btn-primary px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center space-x-2 shadow-lg shadow-blue-500/20 transition-all hover:translate-y-[-1px]">
                         <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
                         <span>Track Order</span>
                     </button>
@@ -1119,66 +1155,92 @@
 
                 <!-- Products Summary -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div class="p-3 bg-slate-900/70 rounded-xl border border-slate-800 flex justify-between items-center">
-                        <div>
-                            <div class="font-bold text-slate-200">Oxford Cotton Shirt</div>
-                            <div class="text-[11px] text-slate-400 font-mono">Black / M</div>
+                    <div class="tracking-product-item p-3.5 rounded-xl border flex justify-between items-center transition-all hover:scale-[1.01]">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
+                                <i data-lucide="shirt" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-100 text-sm">Oxford Cotton Shirt</div>
+                                <div class="text-[11px] text-slate-400 font-mono">Black / M</div>
+                            </div>
                         </div>
-                        <span class="px-2 py-1 rounded bg-slate-800 text-slate-300 font-mono font-semibold">Qty: 2</span>
+                        <span class="tracking-qty-badge px-3 py-1 rounded-lg font-mono font-bold text-xs" style="background-color: #0F172A !important; color: #FFFFFF !important; border: 1px solid #334155 !important;">Qty: 2</span>
                     </div>
-                    <div class="p-3 bg-slate-900/70 rounded-xl border border-slate-800 flex justify-between items-center">
-                        <div>
-                            <div class="font-bold text-slate-200">Slim Fit Denim Pant</div>
-                            <div class="text-[11px] text-slate-400 font-mono">Blue / 32</div>
+                    <div class="tracking-product-item p-3.5 rounded-xl border flex justify-between items-center transition-all hover:scale-[1.01]">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-9 h-9 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold">
+                                <i data-lucide="scissors" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-slate-100 text-sm">Slim Fit Denim Pant</div>
+                                <div class="text-[11px] text-slate-400 font-mono">Blue / 32</div>
+                            </div>
                         </div>
-                        <span class="px-2 py-1 rounded bg-slate-800 text-slate-300 font-mono font-semibold">Qty: 1</span>
+                        <span class="tracking-qty-badge px-3 py-1 rounded-lg font-mono font-bold text-xs" style="background-color: #0F172A !important; color: #FFFFFF !important; border: 1px solid #334155 !important;">Qty: 1</span>
                     </div>
                 </div>
 
                 <!-- 6-Stage Visual Shipment Progress Bar -->
-                <div class="pt-4 space-y-4">
-                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider font-mono">Shipment Progress</span>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                <div class="pt-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider font-mono">Shipment Progress</span>
+                        <span class="text-xs font-bold text-blue-500 font-mono flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                            Live Milestone Sync
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                         <!-- Stage 1 -->
-                        <div class="p-2.5 bg-emerald-950/30 border border-emerald-800/60 rounded-lg text-center">
-                            <span class="text-emerald-400 text-xs font-bold block">✓ Confirmed</span>
-                            <span class="text-[10px] text-slate-400 font-mono">28 Aug, 09:30</span>
+                        <div class="tracking-stage-completed p-3 rounded-xl border text-center transition-all hover:scale-[1.02]">
+                            <span class="tracking-stage-title text-xs font-bold block flex items-center justify-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Confirmed
+                            </span>
+                            <span class="tracking-stage-time text-[10px] font-mono mt-0.5 block">28 Aug, 09:30</span>
                         </div>
                         <!-- Stage 2 -->
-                        <div class="p-2.5 bg-emerald-950/30 border border-emerald-800/60 rounded-lg text-center">
-                            <span class="text-emerald-400 text-xs font-bold block">✓ Packed</span>
-                            <span class="text-[10px] text-slate-400 font-mono">28 Aug, 11:45</span>
+                        <div class="tracking-stage-completed p-3 rounded-xl border text-center transition-all hover:scale-[1.02]">
+                            <span class="tracking-stage-title text-xs font-bold block flex items-center justify-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Packed
+                            </span>
+                            <span class="tracking-stage-time text-[10px] font-mono mt-0.5 block">28 Aug, 11:45</span>
                         </div>
                         <!-- Stage 3 -->
-                        <div class="p-2.5 bg-emerald-950/30 border border-emerald-800/60 rounded-lg text-center">
-                            <span class="text-emerald-400 text-xs font-bold block">✓ Dispatched</span>
-                            <span class="text-[10px] text-slate-400 font-mono">28 Aug, 14:15</span>
-                        </div>
-                        <!-- Stage 4 -->
-                        <div class="p-2.5 bg-blue-950/40 border border-blue-600/80 rounded-lg text-center shadow-lg shadow-blue-500/10">
-                            <span class="text-blue-300 text-xs font-bold flex items-center justify-center">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 mr-1 animate-pulse"></span>
-                                In Transit
+                        <div class="tracking-stage-completed p-3 rounded-xl border text-center transition-all hover:scale-[1.02]">
+                            <span class="tracking-stage-title text-xs font-bold block flex items-center justify-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Dispatched
                             </span>
-                            <span class="text-[10px] text-slate-300 font-mono">Hub Checkpoint</span>
+                            <span class="tracking-stage-time text-[10px] font-mono mt-0.5 block">28 Aug, 14:15</span>
                         </div>
-                        <!-- Stage 5 -->
-                        <div class="p-2.5 bg-slate-900/50 border border-slate-800 rounded-lg text-center opacity-60">
-                            <span class="text-slate-400 text-xs block">○ Out for Delivery</span>
-                            <span class="text-[10px] text-slate-500 font-mono">30 Aug</span>
+                        <!-- Stage 4: In Transit (Active) -->
+                        <div class="tracking-stage-active p-3 rounded-xl border text-center transition-all shadow-md hover:scale-[1.02]">
+                            <span class="tracking-stage-title text-xs font-bold flex items-center justify-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping inline-block mr-0.5"></span> In Transit
+                            </span>
+                            <span class="tracking-stage-time text-[10px] font-mono mt-0.5 block">Hub Checkpoint</span>
                         </div>
-                        <!-- Stage 6 -->
-                        <div class="p-2.5 bg-slate-900/50 border border-slate-800 rounded-lg text-center opacity-60">
-                            <span class="text-slate-400 text-xs block">○ Delivered</span>
-                            <span class="text-[10px] text-slate-500 font-mono">Pending</span>
+                        <!-- Stage 5: Out for Delivery (Pending) -->
+                        <div class="tracking-stage-pending p-3 rounded-xl border text-center transition-all">
+                            <span class="tracking-stage-title text-xs font-semibold block flex items-center justify-center gap-1">
+                                <i data-lucide="circle" class="w-3.5 h-3.5"></i> Out for Delivery
+                            </span>
+                            <span class="tracking-stage-time text-[10px] font-mono mt-0.5 block">30 Aug</span>
+                        </div>
+                        <!-- Stage 6: Delivered (Pending) -->
+                        <div class="tracking-stage-pending p-3 rounded-xl border text-center transition-all">
+                            <span class="tracking-stage-title text-xs font-semibold block flex items-center justify-center gap-1">
+                                <i data-lucide="circle" class="w-3.5 h-3.5"></i> Delivered
+                            </span>
+                            <span class="tracking-stage-time text-[10px] font-mono mt-0.5 block">Pending</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Transporter Footer Info -->
                 <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row justify-between text-xs text-slate-400 font-mono gap-2">
-                    <div>Transport: <span class="text-slate-200 font-semibold font-sans">Shree Transport</span> (LR #LR123456)</div>
-                    <div>Expected Delivery: <span class="text-emerald-400 font-semibold font-sans">30 Aug 2026</span></div>
+                    <div>Transport: <span class="text-slate-100 font-semibold font-sans">Shree Transport</span> <span class="text-slate-400">(LR #LR123456)</span></div>
+                    <div>Expected Delivery: <span class="text-emerald-500 font-bold font-sans">30 Aug 2026</span></div>
                 </div>
 
             </div>
@@ -1239,9 +1301,9 @@
                             <h3 class="text-base font-bold text-white">Monthly Sales & Margin Trend</h3>
                             <p class="text-xs text-slate-400">Monthly gross sales vs net margins over the financial cycle</p>
                         </div>
-                        <span class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 text-xs font-mono">12-Month View</span>
+                        <span class="badge-status-credit px-2.5 py-1 rounded-lg text-xs font-mono font-semibold" style="background-color: #0F172A !important; color: #F8FAFC !important; border: 1px solid #334155 !important;">12-Month View</span>
                     </div>
-                    <div class="h-64 sm:h-72 w-full">
+                    <div class="h-64 sm:h-72 w-full relative">
                         <canvas id="monthlySalesChart"></canvas>
                     </div>
                 </div>
@@ -1252,7 +1314,7 @@
                         <h3 class="text-base font-bold text-white">Category Sales Share</h3>
                         <p class="text-xs text-slate-400">Revenue split across garment lines</p>
                     </div>
-                    <div class="h-64 sm:h-72 w-full flex items-center justify-center">
+                    <div class="h-64 sm:h-72 w-full relative flex items-center justify-center">
                         <canvas id="categoryDonutChart"></canvas>
                     </div>
                 </div>
@@ -1263,7 +1325,7 @@
                         <h3 class="text-base font-bold text-white">Purchase vs Sales Volume (Quarterly)</h3>
                         <p class="text-xs text-slate-400">Procurement spend against outgoing invoiced turnover</p>
                     </div>
-                    <div class="h-56 sm:h-64 w-full">
+                    <div class="h-56 sm:h-64 w-full relative">
                         <canvas id="purchaseVsSalesChart"></canvas>
                     </div>
                 </div>
@@ -1275,11 +1337,11 @@
                             <h3 class="text-base font-bold text-white">Top Selling Products</h3>
                             <p class="text-xs text-slate-400">Ranked by unit velocity & gross contribution</p>
                         </div>
-                        <span class="text-xs font-mono text-emerald-400 font-semibold">High Margin</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold" style="background-color: rgba(16, 185, 129, 0.15) !important; color: #059669 !important; border: 1px solid rgba(16, 185, 129, 0.3) !important;">High Margin</span>
                     </div>
                     <div class="space-y-3 pt-1">
                         <!-- Item 1 -->
-                        <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
+                        <div class="analytics-top-product-item p-3 bg-slate-900/60 rounded-xl border border-slate-800 flex justify-between items-center text-xs transition-all hover:translate-x-1">
                             <div class="flex items-center space-x-3">
                                 <span class="font-mono text-slate-400 font-bold">#1</span>
                                 <div>
@@ -1290,7 +1352,7 @@
                             <span class="text-emerald-400 font-mono font-semibold">+28% YoY</span>
                         </div>
                         <!-- Item 2 -->
-                        <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
+                        <div class="analytics-top-product-item p-3 bg-slate-900/60 rounded-xl border border-slate-800 flex justify-between items-center text-xs transition-all hover:translate-x-1">
                             <div class="flex items-center space-x-3">
                                 <span class="font-mono text-slate-400 font-bold">#2</span>
                                 <div>
@@ -1301,7 +1363,7 @@
                             <span class="text-emerald-400 font-mono font-semibold">+19% YoY</span>
                         </div>
                         <!-- Item 3 -->
-                        <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 flex justify-between items-center text-xs">
+                        <div class="analytics-top-product-item p-3 bg-slate-900/60 rounded-xl border border-slate-800 flex justify-between items-center text-xs transition-all hover:translate-x-1">
                             <div class="flex items-center space-x-3">
                                 <span class="font-mono text-slate-400 font-bold">#3</span>
                                 <div>
@@ -1491,7 +1553,7 @@
     </footer>
 
     <!-- Core Scripts -->
-    <script src="./assets/js/dashboard-charts.js"></script>
-    <script src="./assets/js/main.js"></script>
+    <script src="./assets/js/dashboard-charts.js?v=4.2"></script>
+    <script src="./assets/js/main.js?v=4.2"></script>
 </body>
 </html>

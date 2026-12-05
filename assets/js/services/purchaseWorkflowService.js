@@ -50,10 +50,11 @@ class PurchaseWorkflowService {
                     grandTotal: 84000,
                     paymentTerms: '50% Advance via NEFT, 50% on GRN Intake',
                     bankDetails: {
-                        bankName: 'HDFC Bank Ltd.',
-                        accountNumber: '50200088991122',
-                        ifscCode: 'HDFC0001244',
-                        branch: 'Ring Road Mill Branch'
+                        bankName: 'Bank of Baroda',
+                        accountName: 'KANAIYABHAI PRAHLADBHAI KHATRI',
+                        accountNumber: '03210100041908',
+                        ifscCode: 'BARB0ASARWA',
+                        branch: 'Asarwa, Ahmedabad'
                     },
                     status: 'Proforma Approved',
                     notes: 'Advance quotation verified against fabric shade lot specifications.',
@@ -223,10 +224,11 @@ class PurchaseWorkflowService {
             grandTotal: purchase.grandTotal || 0,
             paymentTerms: paymentTerms || '50% Advance via Bank / RTGS, balance against GRN',
             bankDetails: {
-                bankName: 'HDFC Bank Ltd.',
-                accountNumber: '50200088991122',
-                ifscCode: 'HDFC0001244',
-                branch: 'Textile Market Branch'
+                bankName: 'Bank of Baroda',
+                accountName: 'KANAIYABHAI PRAHLADBHAI KHATRI',
+                accountNumber: '03210100041908',
+                ifscCode: 'BARB0ASARWA',
+                branch: 'Asarwa, Ahmedabad'
             },
             status: 'Proforma Generated',
             notes: notes || 'Commercial proforma invoice stored for advance verification.',

@@ -32,6 +32,22 @@ const NAVIGATION_SECTIONS = [
         ]
     },
     {
+        title: 'MULTI-BRANCH & LOGISTICS',
+        items: [
+            { id: 'branches', label: 'Branches Master', icon: 'map-pin', href: './branches.html', permission: PERMISSIONS.BRANCHES_VIEW },
+            { id: 'warehouses', label: 'Warehouses', icon: 'warehouse', href: './warehouses.html', permission: PERMISSIONS.WAREHOUSES_VIEW },
+            { id: 'transfers', label: 'Stock Transfers', icon: 'arrow-left-right', href: './transfers.html', permission: PERMISSIONS.STOCK_TRANSFERS_VIEW }
+        ]
+    },
+    {
+        title: 'MANUFACTURING & JOBS',
+        items: [
+            { id: 'production-orders', label: 'Production Orders', icon: 'factory', href: './production-orders.html', permission: PERMISSIONS.PRODUCTION_VIEW },
+            { id: 'boms', label: 'Bill of Materials (BOM)', icon: 'layers', href: './boms.html', permission: PERMISSIONS.BOM_VIEW },
+            { id: 'job-orders', label: 'Job Orders', icon: 'file-cog', href: './job-orders.html', permission: PERMISSIONS.JOBWORK_VIEW }
+        ]
+    },
+    {
         title: 'PURCHASE & SHIPMENTS',
         items: [
             { id: 'purchases', label: 'Purchases', icon: 'shopping-bag', href: './purchases.html', permission: PERMISSIONS.PURCHASES_VIEW },
@@ -45,10 +61,31 @@ const NAVIGATION_SECTIONS = [
         items: [
             { id: 'sales', label: 'Sales & Invoices', icon: 'shopping-cart', href: './sales.html', permission: PERMISSIONS.SALES_VIEW },
             { id: 'estimates', label: 'Estimates & Quotations', icon: 'file-text', href: './estimates.html', permission: PERMISSIONS.SALES_VIEW },
-            { id: 'customer-tracking', label: 'Order & Delivery Tracking', icon: 'map-pin', href: './customer-tracking.html', permission: PERMISSIONS.SALES_TRACKING_VIEW },
+            { id: 'customer-tracking', label: 'Order & Delivery Tracking', icon: 'navigation', href: './customer-tracking.html', permission: PERMISSIONS.SALES_TRACKING_VIEW },
             { id: 'customers', label: 'Customers Master', icon: 'users', href: './customers.html', permission: PERMISSIONS.CUSTOMERS_VIEW },
             { id: 'returns', label: 'Sales Returns', icon: 'rotate-ccw', href: './returns.html', permission: PERMISSIONS.RETURNS_VIEW },
             { id: 'exchanges', label: 'Exchanges', icon: 'refresh-cw', href: './exchanges.html', permission: PERMISSIONS.EXCHANGES_VIEW }
+        ]
+    },
+    {
+        title: 'ACCOUNTING & FINANCE',
+        items: [
+            { id: 'accounting', label: 'Financial Overview', icon: 'dollar-sign', href: './accounting.html', permission: PERMISSIONS.ACCOUNTING_VIEW },
+            { id: 'chart-of-accounts', label: 'Chart of Accounts', icon: 'list-tree', href: './chart-of-accounts.html', permission: PERMISSIONS.ACCOUNTS_VIEW },
+            { id: 'journal-entries', label: 'Journal Entries', icon: 'book-open', href: './journal-entries.html', permission: PERMISSIONS.JOURNAL_VIEW },
+            { id: 'cash-bank', label: 'Cash & Bank Accounts', icon: 'landmark', href: './cash-bank.html', permission: PERMISSIONS.CASHBANK_VIEW },
+            { id: 'payments', label: 'Payments & Gateways', icon: 'qr-code', href: './payments.html', permission: PERMISSIONS.SALES_PAYMENT_MANAGE },
+            { id: 'expenses', label: 'Operating Expenses', icon: 'credit-card', href: './expenses.html', permission: PERMISSIONS.EXPENSES_VIEW }
+        ]
+    },
+    {
+        title: 'CRM & AUTOMATION',
+        items: [
+            { id: 'crm', label: 'CRM Dashboard', icon: 'heart-handshake', href: './crm.html', permission: PERMISSIONS.CRM_VIEW },
+            { id: 'leads', label: 'Leads & Inquiries', icon: 'user-plus', href: './leads.html', permission: PERMISSIONS.LEADS_VIEW },
+            { id: 'pipeline', label: 'Sales Pipeline', icon: 'kanban', href: './pipeline.html', permission: PERMISSIONS.OPPORTUNITIES_VIEW },
+            { id: 'follow-ups', label: 'Follow-ups & Tasks', icon: 'calendar-check', href: './follow-ups.html', permission: PERMISSIONS.FOLLOWUPS_VIEW },
+            { id: 'tickets', label: 'Support Tickets', icon: 'life-buoy', href: './tickets.html', permission: PERMISSIONS.TICKETS_VIEW }
         ]
     },
     {
@@ -58,18 +95,22 @@ const NAVIGATION_SECTIONS = [
             { id: 'sales-report', label: 'Sales Report', icon: 'trending-up', href: './sales-report.html', permission: PERMISSIONS.REPORTS_VIEW },
             { id: 'purchase-report', label: 'Purchase Report', icon: 'shopping-bag', href: './purchase-report.html', permission: PERMISSIONS.REPORTS_VIEW },
             { id: 'inventory-report', label: 'Stock Report', icon: 'boxes', href: './inventory-report.html', permission: PERMISSIONS.REPORTS_VIEW },
-            { id: 'gst-report', label: 'GST Tax Report', icon: 'receipt', href: './gst-report.html', permission: PERMISSIONS.REPORTS_VIEW }
+            { id: 'gst-report', label: 'GST Tax Report', icon: 'receipt', href: './gst-report.html', permission: PERMISSIONS.REPORTS_VIEW },
+            { id: 'financial-reports', label: 'Financial Statements', icon: 'pie-chart', href: './financial-reports.html', permission: PERMISSIONS.FINANCIAL_REPORTS_VIEW }
         ]
     },
     {
-        title: 'SYSTEM',
+        title: 'SYSTEM & ADMINISTRATION',
         items: [
-            { id: 'notifications', label: 'Notifications', icon: 'bell', href: './notifications.html', permission: PERMISSIONS.NOTIFICATIONS_VIEW }
+            { id: 'users', label: 'User Management', icon: 'user-cog', href: './users.html', permission: PERMISSIONS.USERS_MANAGE },
+            { id: 'notifications', label: 'Notifications', icon: 'bell', href: './notifications.html', permission: PERMISSIONS.NOTIFICATIONS_VIEW },
+            { id: 'system-settings', label: 'System Settings', icon: 'settings', href: './system-settings.html', permission: PERMISSIONS.SETTINGS_MANAGE },
+            { id: 'super-admin', label: 'Super Admin SaaS', icon: 'shield-alert', href: './super-admin.html', permission: PERMISSIONS.PLATFORM_DASHBOARD_VIEW }
         ]
     }
 ];
 
-export function initSidebar(containerId = 'sidebarMount', activeModuleId = 'dashboard') {
+export function initSidebar(containerId = 'sidebarMount', activeModuleId = null) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -78,15 +119,44 @@ export function initSidebar(containerId = 'sidebarMount', activeModuleId = 'dash
 
     const roleInfo = getRoleDetails(user.role);
 
+    // Smart URL-based active detection
+    const rawPath = (window.location.pathname || '').replace(/\\/g, '/');
+    const currentFilename = (rawPath.split('/').pop() || 'index.html').toLowerCase();
+
+    const extractFilename = (href) => {
+        if (!href) return '';
+        return href.replace(/\\/g, '/').split('/').pop().toLowerCase();
+    };
+
+    // Check if current page directly matches an item's href
+    let hasDirectFileMatch = false;
+    for (const sec of NAVIGATION_SECTIONS) {
+        if (sec.items.some(item => extractFilename(item.href) === currentFilename)) {
+            hasDirectFileMatch = true;
+            break;
+        }
+    }
+
     // Filter Sections & Items by User Permissions
     let filteredSections = NAVIGATION_SECTIONS.map(sec => {
         const allowedItems = sec.items.filter(item => {
             if (!item.permission) return true;
             return authService.hasPermission(item.permission);
-        }).map(item => ({
-            ...item,
-            active: item.id === activeModuleId
-        }));
+        }).map(item => {
+            let isActive = false;
+            if (hasDirectFileMatch) {
+                isActive = extractFilename(item.href) === currentFilename;
+            } else if (activeModuleId) {
+                isActive = item.id === activeModuleId;
+            } else {
+                isActive = item.id === 'dashboard';
+            }
+
+            return {
+                ...item,
+                active: isActive
+            };
+        });
 
         return {
             title: sec.title,
@@ -123,13 +193,13 @@ export function initSidebar(containerId = 'sidebarMount', activeModuleId = 'dash
 
     if (window.lucide) lucide.createIcons();
 
-    // Auto-scroll active module link into view
+    // Auto-scroll active module link into view smoothly
     setTimeout(() => {
-        const activeNav = container.querySelector('.nav-module-link.bg-blue-600\\/15');
+        const activeNav = container.querySelector('[data-active="true"]');
         if (activeNav) {
             activeNav.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
-    }, 100);
+    }, 120);
 
     attachSidebarEvents();
 }
@@ -143,7 +213,7 @@ function generateSidebarMarkup(sections, user, roleInfo, isMobile = false) {
                     <i data-lucide="layers" class="w-4 h-4 text-white"></i>
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-lg font-extrabold tracking-wider text-white font-mono">CLOTH<span class="text-blue-400">ERP</span></span>
+                    <span class="text-lg font-extrabold tracking-wider font-mono sidebar-brand-title text-slate-100">CLOTH<span class="text-blue-500">ERP</span></span>
                     <span class="text-[8px] uppercase tracking-widest text-slate-400 -mt-1 font-semibold">Clothing Business ERP</span>
                 </div>
             </a>
@@ -172,6 +242,7 @@ function generateSidebarMarkup(sections, user, roleInfo, isMobile = false) {
                            }"
                            data-label="${item.label}"
                            data-href="${item.href}"
+                           data-active="${item.active ? 'true' : 'false'}"
                         >
                             <i data-lucide="${item.icon}" class="w-4 h-4 flex-shrink-0 ${item.active ? 'text-blue-400' : 'text-slate-400'}"></i>
                             <span class="truncate">${item.label}</span>
@@ -203,13 +274,13 @@ function generateSidebarMarkup(sections, user, roleInfo, isMobile = false) {
 }
 
 function attachSidebarEvents() {
-    // Placeholder click notifications for modules not yet activated
+    // Intercept only unassigned dummy links (javascript:void(0) or #)
     document.querySelectorAll('.nav-module-link').forEach(link => {
         link.addEventListener('click', (e) => {
-            const href = link.getAttribute('data-href');
-            if (href === 'javascript:void(0)') {
+            const href = link.getAttribute('data-href') || link.getAttribute('href');
+            if (href === 'javascript:void(0)' || href === '#') {
                 e.preventDefault();
-                const label = link.getAttribute('data-label');
+                const label = link.getAttribute('data-label') || 'This';
                 showToastNotification(`'${label}' module will be activated in future ERP phases.`);
             }
         });

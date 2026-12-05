@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management — CLOTHERP</title>
+    <meta name="description" content="Create and manage Managers, Sales Staff, and Purchase Staff in CLOTHERP.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#0f172a', 900: '#090d16', 950: '#05070d' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
+</head>
+<body class="bg-[#090D16] text-slate-100 antialiased selection:bg-blue-600 selection:text-white bg-grid-pattern overflow-x-hidden min-h-screen">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- SIDEBAR MOUNT -->
+        <div id="sidebarMount"></div>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            <!-- TOPBAR MOUNT -->
+            <div id="topbarMount"></div>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
+
+                <!-- Page Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs text-slate-400 font-mono uppercase tracking-wider">System</span>
+                            <span class="text-slate-600">/</span>
+                            <span class="text-xs text-blue-400 font-bold font-mono">Users</span>
+                        </div>
+                        <h1 class="text-2xl font-extrabold text-white mt-1">User Management</h1>
+                        <p class="text-xs text-slate-400">Create and manage Managers, Sales Staff &amp; Purchase Staff accounts.</p>
+                    </div>
+                    <button id="btnOpenCreate" class="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Add New User</span>
+                    </button>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="glass-card hover-lift p-4 rounded-2xl border border-slate-800 space-y-1">
+                        <span class="text-[11px] text-slate-400 font-medium">Total Users</span>
+                        <div class="text-2xl font-extrabold text-white font-mono" id="kpiTotal">0</div>
+                        <span class="text-[10px] text-slate-500">All roles</span>
+                    </div>
+                    <div class="glass-card hover-lift p-4 rounded-2xl border border-slate-800 space-y-1">
+                        <span class="text-[11px] text-slate-400 font-medium">Managers</span>
+                        <div class="text-2xl font-extrabold text-emerald-400 font-mono" id="kpiManagers">0</div>
+                        <span class="text-[10px] text-slate-500">Store Managers</span>
+                    </div>
+                    <div class="glass-card hover-lift p-4 rounded-2xl border border-slate-800 space-y-1">
+                        <span class="text-[11px] text-slate-400 font-medium">Sales Staff</span>
+                        <div class="text-2xl font-extrabold text-sky-400 font-mono" id="kpiSales">0</div>
+                        <span class="text-[10px] text-slate-500">Billing &amp; Retail</span>
+                    </div>
+                    <div class="glass-card hover-lift p-4 rounded-2xl border border-slate-800 space-y-1">
+                        <span class="text-[11px] text-slate-400 font-medium">Active Accounts</span>
+                        <div class="text-2xl font-extrabold text-green-400 font-mono" id="kpiActive">0</div>
+                        <span class="text-[10px] text-slate-500">Can login</span>
+                    </div>
+                </div>
+
+                <!-- Filters Bar -->
+                <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                    <div class="relative flex-1 min-w-0">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"></i>
+                        <input id="searchInput" type="text" placeholder="Search by name, username, email, branch…"
+                            class="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-xl pl-9 pr-4 py-2.5 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                    </div>
+                    <select id="filterRole" class="bg-slate-900 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition">
+                        <option value="">All Roles</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Manager">Manager</option>
+                        <option value="SalesStaff">Sales Staff</option>
+                        <option value="PurchaseStaff">Purchase Staff</option>
+                    </select>
+                    <select id="filterStatus" class="bg-slate-900 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <!-- Users Table -->
+                <div class="glass-card rounded-2xl border border-slate-800 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="border-b border-slate-800 bg-slate-900/60">
+                                <tr>
+                                    <th class="text-left px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">User</th>
+                                    <th class="text-left px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider hidden md:table-cell">Role</th>
+                                    <th class="text-left px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider hidden lg:table-cell">Branch / Dept</th>
+                                    <th class="text-left px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider hidden sm:table-cell">Employee ID</th>
+                                    <th class="text-center px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Status</th>
+                                    <th class="text-right px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="divide-y divide-slate-800/60">
+                                <tr>
+                                    <td colspan="6" class="text-center py-12">
+                                        <div class="flex flex-col items-center space-y-3 text-slate-500">
+                                            <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+                                            <span class="text-sm">Loading users…</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="flex items-center justify-between px-4 py-3 border-t border-slate-800 text-xs text-slate-400">
+                        <span id="paginationInfo">Showing 0 of 0 users</span>
+                        <div class="flex items-center space-x-1">
+                            <button id="btnPrev" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition" disabled>
+                                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <span id="pageIndicator" class="px-2 font-mono">1 / 1</span>
+                            <button id="btnNext" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition" disabled>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         CREATE / EDIT USER MODAL
+    ═══════════════════════════════════════ -->
+    <div id="userModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="userModalBackdrop"></div>
+        <div class="relative bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <!-- Header -->
+            <div class="flex items-center justify-between p-5 border-b border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-blue-400" id="modalIcon"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-white" id="modalTitle">Add New User</h2>
+                        <p class="text-xs text-slate-400" id="modalSubtitle">Fill in the details to create a new user account.</p>
+                    </div>
+                </div>
+                <button id="btnCloseModal" class="text-slate-400 hover:text-white transition p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="userForm" class="p-5 space-y-4" novalidate>
+                <input type="hidden" id="formUserId">
+
+                <!-- Name & Username -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name <span class="text-red-400">*</span></label>
+                        <input id="fieldName" type="text" placeholder="e.g. Rahul Gupta"
+                            class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Username <span class="text-red-400">*</span></label>
+                        <input id="fieldUsername" type="text" placeholder="e.g. rahul.gupta"
+                            class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                    </div>
+                </div>
+
+                <!-- Email & Phone -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email <span class="text-red-400">*</span></label>
+                        <input id="fieldEmail" type="email" placeholder="rahul@clotherp.local"
+                            class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone</label>
+                        <input id="fieldPhone" type="text" placeholder="+91 98XXX XXXXX"
+                            class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                    </div>
+                </div>
+
+                <!-- Role -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Role <span class="text-red-400">*</span></label>
+                    <select id="fieldRole"
+                        class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                        <option value="">— Select Role —</option>
+                        <option value="Manager">Manager (Store Manager)</option>
+                        <option value="SalesStaff">Sales Staff (Billing &amp; Retail)</option>
+                        <option value="PurchaseStaff">Purchase Staff (Procurement)</option>
+                    </select>
+                    <!-- Role hint box -->
+                    <div id="roleHint" class="mt-2 hidden rounded-xl border p-3 text-xs"></div>
+                </div>
+
+                <!-- Branch & Department -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Branch</label>
+                        <input id="fieldBranch" type="text" placeholder="e.g. Surat Flagship Hub"
+                            class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Department</label>
+                        <input id="fieldDepartment" type="text" placeholder="Auto-filled by role"
+                            class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                    </div>
+                </div>
+
+                <!-- Joining Date -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Joining Date</label>
+                    <input id="fieldJoinedDate" type="date"
+                        class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition">
+                </div>
+
+                <!-- Password -->
+                <div id="passwordSection">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password <span class="text-red-400" id="passRequired">*</span>
+                        <span class="text-slate-500 font-normal ml-1" id="passEditNote">(leave blank to keep existing)</span>
+                    </label>
+                    <div class="relative">
+                        <input id="fieldPassword" type="password" placeholder="Min. 6 characters"
+                            class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition pr-10">
+                        <button type="button" id="togglePassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Bio / Notes</label>
+                    <textarea id="fieldBio" rows="2" placeholder="Short description about this user's role…"
+                        class="form-input w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60 transition resize-none"></textarea>
+                </div>
+
+                <!-- Error message -->
+                <div id="formError" class="hidden rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"></div>
+
+                <!-- Actions -->
+                <div class="flex items-center justify-end space-x-3 pt-2">
+                    <button type="button" id="btnCancelModal"
+                        class="px-4 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:border-slate-600 text-sm font-medium transition">
+                        Cancel
+                    </button>
+                    <button type="submit" id="btnSubmitForm"
+                        class="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-500/20 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i data-lucide="save" class="w-4 h-4" id="btnSubmitIcon"></i>
+                        <span id="btnSubmitText">Create User</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         RESET PASSWORD MODAL
+    ═══════════════════════════════════════ -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-sm">
+            <div class="flex items-center justify-between p-5 border-b border-slate-800">
+                <h2 class="text-base font-bold text-white">Reset Password</h2>
+                <button id="btnCloseReset" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-sm text-slate-400">Set a new password for <strong id="resetUserName" class="text-white"></strong>.</p>
+                <input type="hidden" id="resetUserId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">New Password <span class="text-red-400">*</span></label>
+                    <input id="fieldNewPassword" type="password" placeholder="Min. 6 characters"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition">
+                </div>
+                <div id="resetError" class="hidden rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"></div>
+                <div class="flex justify-end space-x-3">
+                    <button id="btnCancelReset" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:text-white text-sm transition">Cancel</button>
+                    <button id="btnConfirmReset" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition">Reset Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         VIEW USER DETAIL MODAL
+    ═══════════════════════════════════════ -->
+    <div id="viewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="viewModalBackdrop"></div>
+        <div class="relative bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="flex items-center justify-between p-5 border-b border-slate-800">
+                <h2 class="text-base font-bold text-white">User Details</h2>
+                <button id="btnCloseView" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4" id="viewModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-[100] space-y-2 pointer-events-none"></div>
+
+    <!-- ═══════════════════════════════════════
+         PAGE SCRIPT
+    ═══════════════════════════════════════ -->
+    <script type="module">
+        import { initSidebar } from './assets/js/components/sidebar.js';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
+        import { authService } from './assets/js/services/authService.js';
+        import { userService } from './assets/js/services/userService.js';
+
+        // ── Auth Guard ──────────────────────────────────────────────
+        const currentUser = authService.getCurrentUser();
+        if (!currentUser) {
+            window.location.href = './login.html';
+        } else if (!authService.hasPermission('users.manage')) {
+            window.location.href = './access-denied.html';
+        }
+
+        initSidebar('sidebarMount', 'users');
+        initTopbar('topbarMount');
+        if (window.lucide) lucide.createIcons();
+
+        // ── State ────────────────────────────────────────────────────
+        let state = { page: 1, pageSize: 10, search: '', role: '', status: '' };
+        let editingId = null;
+
+        // ── Helpers ──────────────────────────────────────────────────
+        const $ = id => document.getElementById(id);
+
+        function showToast(msg, type = 'success') {
+            const c = $('toastContainer');
+            const t = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-900/90 border-emerald-500/40 text-emerald-300'
+                : type === 'error'
+                ? 'bg-red-900/90 border-red-500/40 text-red-300'
+                : 'bg-amber-900/90 border-amber-500/40 text-amber-300';
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'alert-triangle';
+            t.className = `pointer-events-auto flex items-center space-x-3 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium ${colors} transition-all duration-300 translate-y-4 opacity-0`;
+            t.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 flex-shrink-0"></i><span>${msg}</span>`;
+            c.appendChild(t);
+            if (window.lucide) lucide.createIcons();
+            requestAnimationFrame(() => {
+                t.classList.remove('translate-y-4', 'opacity-0');
+                t.classList.add('translate-y-0', 'opacity-100');
+            });
+            setTimeout(() => {
+                t.classList.add('opacity-0');
+                setTimeout(() => t.remove(), 400);
+            }, 3500);
+        }
+
+        const ROLE_META = {
+            Admin:         { label: 'Administrator', badge: 'bg-blue-500/20 text-blue-300 border-blue-500/30' },
+            Manager:       { label: 'Store Manager',  badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+            SalesStaff:    { label: 'Sales Staff',    badge: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
+            PurchaseStaff: { label: 'Purchase Staff', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/30' }
+        };
+        const ROLE_HINTS = {
+            Manager:       { color: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400', desc: '🏪 Can manage inventory, purchases, sales, reports, CRM, accounting and all branch operations.' },
+            SalesStaff:    { color: 'border-sky-500/30 bg-sky-500/10 text-sky-400',             desc: '🧾 Can create sales, manage customers, process returns/exchanges and view stock.' },
+            PurchaseStaff: { color: 'border-amber-500/30 bg-amber-500/10 text-amber-400',       desc: '📦 Can manage suppliers, purchase orders, GRN, stock transfers and purchase returns.' }
+        };
+        const DEPT_DEFAULTS = {
+            Manager:       'Store & Inventory Management',
+            SalesStaff:    'Retail Counter Sales & Billing',
+            PurchaseStaff: 'Procurement & Warehouse Logistics'
+        };
+
+        // ── Render table ─────────────────────────────────────────────
+        async function loadUsers() {
+            const tbody = $('usersTableBody');
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center py-12"><div class="flex flex-col items-center space-y-3 text-slate-500"><i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i><span class="text-sm">Loading…</span></div></td></tr>`;
+            if (window.lucide) lucide.createIcons();
+
+            const res = await userService.getUsers(state);
+
+            // KPIs
+            $('kpiTotal').textContent    = res.summary.total;
+            $('kpiManagers').textContent = res.summary.managers;
+            $('kpiSales').textContent    = res.summary.salesStaff;
+            $('kpiActive').textContent   = res.summary.active;
+
+            // Pagination
+            $('paginationInfo').textContent = `Showing ${res.items.length} of ${res.pagination.totalItems} users`;
+            $('pageIndicator').textContent  = `${res.pagination.page} / ${res.pagination.totalPages}`;
+            $('btnPrev').disabled = state.page <= 1;
+            $('btnNext').disabled = state.page >= res.pagination.totalPages;
+
+            if (!res.items.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-14"><div class="flex flex-col items-center space-y-2 text-slate-500"><i data-lucide="users" class="w-8 h-8 opacity-40"></i><p class="text-sm">No users found.</p></div></td></tr>`;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = res.items.map(u => {
+                const rm = ROLE_META[u.role] || { label: u.role, badge: 'bg-slate-700 text-slate-300 border-slate-600' };
+                const statusColor = u.status === 'Active'
+                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                    : 'bg-red-500/15 text-red-400 border-red-500/30';
+                const isAdmin = u.role === 'Admin';
+                return `
+                <tr class="hover:bg-slate-800/30 transition group" data-id="${u.id}">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-9 h-9 rounded-xl font-bold text-xs flex items-center justify-center flex-shrink-0 ${rm.badge} border">
+                                ${u.avatar || '??'}
+                            </div>
+                            <div>
+                                <div class="font-semibold text-white text-sm">${u.name}</div>
+                                <div class="text-xs text-slate-400 font-mono">@${u.username} · ${u.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 hidden md:table-cell">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${rm.badge}">${rm.label}</span>
+                    </td>
+                    <td class="px-4 py-3 hidden lg:table-cell">
+                        <div class="text-xs font-medium text-slate-200">${u.branch || '—'}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${u.department || '—'}</div>
+                    </td>
+                    <td class="px-4 py-3 hidden sm:table-cell">
+                        <span class="font-mono text-xs text-slate-300">${u.employeeId || '—'}</span>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${statusColor}">
+                            ${u.status}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex items-center justify-end space-x-1 opacity-0 group-hover:opacity-100 transition">
+                            <button class="btn-view p-1.5 rounded-lg text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 transition" data-id="${u.id}" title="View">
+                                <i data-lucide="eye" class="w-3.5 h-3.5 pointer-events-none"></i>
+                            </button>
+                            ${!isAdmin ? `
+                            <button class="btn-edit p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition" data-id="${u.id}" title="Edit">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5 pointer-events-none"></i>
+                            </button>
+                            <button class="btn-reset p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-amber-500/10 transition" data-id="${u.id}" data-name="${u.name}" title="Reset Password">
+                                <i data-lucide="key" class="w-3.5 h-3.5 pointer-events-none"></i>
+                            </button>
+                            <button class="btn-toggle p-1.5 rounded-lg text-slate-400 hover:text-${u.status === 'Active' ? 'red' : 'green'}-400 hover:bg-${u.status === 'Active' ? 'red' : 'green'}-500/10 transition" data-id="${u.id}" title="${u.status === 'Active' ? 'Deactivate' : 'Activate'}">
+                                <i data-lucide="${u.status === 'Active' ? 'user-x' : 'user-check'}" class="w-3.5 h-3.5 pointer-events-none"></i>
+                            </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+            attachRowEvents();
+        }
+
+        // ── Row action events ─────────────────────────────────────────
+        function attachRowEvents() {
+            document.querySelectorAll('.btn-view').forEach(b => b.addEventListener('click', () => openViewModal(b.dataset.id)));
+            document.querySelectorAll('.btn-edit').forEach(b => b.addEventListener('click', () => openEditModal(b.dataset.id)));
+            document.querySelectorAll('.btn-reset').forEach(b => b.addEventListener('click', () => openResetModal(b.dataset.id, b.dataset.name)));
+            document.querySelectorAll('.btn-toggle').forEach(b => b.addEventListener('click', async () => {
+                const r = await userService.toggleStatus(b.dataset.id);
+                if (r.success) { showToast(r.message, 'success'); loadUsers(); }
+                else showToast(r.message, 'error');
+            }));
+        }
+
+        // ── Create / Edit Modal ───────────────────────────────────────
+        function openCreateModal() {
+            editingId = null;
+            $('modalTitle').textContent    = 'Add New User';
+            $('modalSubtitle').textContent = 'Fill in the details to create a new user account.';
+            $('btnSubmitText').textContent = 'Create User';
+            $('passRequired').classList.remove('hidden');
+            $('passEditNote').classList.add('hidden');
+            $('userForm').reset();
+            $('formUserId').value = '';
+            $('formError').classList.add('hidden');
+            $('fieldJoinedDate').value = new Date().toISOString().split('T')[0];
+            $('roleHint').classList.add('hidden');
+            showModal('userModal');
+        }
+
+        async function openEditModal(id) {
+            editingId = id;
+            const user = await userService.getUserById(id);
+            if (!user) return;
+
+            $('modalTitle').textContent    = 'Edit User';
+            $('modalSubtitle').textContent = `Editing account for ${user.name}`;
+            $('btnSubmitText').textContent = 'Save Changes';
+            $('passRequired').classList.add('hidden');
+            $('passEditNote').classList.remove('hidden');
+            $('formError').classList.add('hidden');
+
+            $('formUserId').value      = user.id;
+            $('fieldName').value       = user.name;
+            $('fieldUsername').value   = user.username;
+            $('fieldEmail').value      = user.email;
+            $('fieldPhone').value      = user.phone || '';
+            $('fieldRole').value       = user.role;
+            $('fieldBranch').value     = user.branch || '';
+            $('fieldDepartment').value = user.department || '';
+            $('fieldJoinedDate').value = user.joinedDate || '';
+            $('fieldBio').value        = user.bio || '';
+            $('fieldPassword').value   = '';
+
+            updateRoleHint(user.role);
+            showModal('userModal');
+        }
+
+        async function openViewModal(id) {
+            const user = await userService.getUserById(id);
+            if (!user) return;
+            const rm = ROLE_META[user.role] || { label: user.role, badge: 'bg-slate-700 text-slate-300 border-slate-600' };
+            const statusColor = user.status === 'Active' ? 'text-emerald-400' : 'text-red-400';
+            $('viewModalContent').innerHTML = `
+                <div class="flex items-center space-x-4">
+                    <div class="w-14 h-14 rounded-2xl text-lg font-bold flex items-center justify-center flex-shrink-0 ${rm.badge} border">${user.avatar}</div>
+                    <div>
+                        <div class="text-lg font-bold text-white">${user.name}</div>
+                        <div class="text-xs text-slate-400 font-mono">@${user.username}</div>
+                        <span class="inline-flex mt-1 items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${rm.badge}">${rm.label}</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    ${viewRow('Email', user.email)}
+                    ${viewRow('Phone', user.phone || '—')}
+                    ${viewRow('Employee ID', user.employeeId || '—')}
+                    ${viewRow('Branch', user.branch || '—')}
+                    ${viewRow('Department', user.department || '—')}
+                    ${viewRow('Joined Date', user.joinedDate || '—')}
+                    ${viewRow('Status', `<span class="${statusColor} font-semibold">${user.status}</span>`)}
+                    ${viewRow('Created By', user.createdBy || '—')}
+                </div>
+                ${user.bio ? `<div class="rounded-xl border border-slate-800 bg-slate-800/40 p-3 text-xs text-slate-400">${user.bio}</div>` : ''}
+            `;
+            showModal('viewModal');
+        }
+
+        function viewRow(label, val) {
+            return `<div class="space-y-0.5"><div class="text-[11px] text-slate-500 uppercase tracking-wider">${label}</div><div class="text-slate-200 font-medium">${val}</div></div>`;
+        }
+
+        function openResetModal(id, name) {
+            $('resetUserId').value = id;
+            $('resetUserName').textContent = name;
+            $('fieldNewPassword').value = '';
+            $('resetError').classList.add('hidden');
+            showModal('resetModal');
+        }
+
+        function showModal(id) {
+            $(id).classList.remove('hidden');
+            $(id).classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+        function hideModal(id) {
+            $(id).classList.add('hidden');
+            $(id).classList.remove('flex');
+        }
+
+        // ── Role hint updater ─────────────────────────────────────────
+        function updateRoleHint(role) {
+            const hint = $('roleHint');
+            const dept = $('fieldDepartment');
+            if (ROLE_HINTS[role]) {
+                const h = ROLE_HINTS[role];
+                hint.className = `mt-2 rounded-xl border p-3 text-xs ${h.color}`;
+                hint.textContent = h.desc;
+                hint.classList.remove('hidden');
+                if (!editingId) {
+                    dept.value = DEPT_DEFAULTS[role] || '';
+                }
+            } else {
+                hint.classList.add('hidden');
+            }
+        }
+
+        $('fieldRole').addEventListener('change', e => updateRoleHint(e.target.value));
+
+        // ── Form Submit ───────────────────────────────────────────────
+        $('userForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            $('formError').classList.add('hidden');
+            const btn = $('btnSubmitForm');
+            btn.disabled = true;
+            $('btnSubmitText').textContent = editingId ? 'Saving…' : 'Creating…';
+
+            const payload = {
+                name:       $('fieldName').value.trim(),
+                username:   $('fieldUsername').value.trim(),
+                email:      $('fieldEmail').value.trim(),
+                phone:      $('fieldPhone').value.trim(),
+                role:       $('fieldRole').value,
+                branch:     $('fieldBranch').value.trim(),
+                department: $('fieldDepartment').value.trim(),
+                joinedDate: $('fieldJoinedDate').value,
+                bio:        $('fieldBio').value.trim(),
+                password:   $('fieldPassword').value
+            };
+
+            let result;
+            if (editingId) {
+                if (!payload.password) delete payload.password;
+                result = await userService.updateUser(editingId, payload);
+            } else {
+                result = await userService.createUser(payload);
+            }
+
+            btn.disabled = false;
+            $('btnSubmitText').textContent = editingId ? 'Save Changes' : 'Create User';
+
+            if (result.success) {
+                hideModal('userModal');
+                showToast(result.message, 'success');
+                loadUsers();
+            } else {
+                $('formError').textContent = result.message;
+                $('formError').classList.remove('hidden');
+            }
+        });
+
+        // ── Reset password submit ─────────────────────────────────────
+        $('btnConfirmReset').addEventListener('click', async () => {
+            $('resetError').classList.add('hidden');
+            const r = await userService.resetPassword($('resetUserId').value, $('fieldNewPassword').value);
+            if (r.success) {
+                hideModal('resetModal');
+                showToast(r.message, 'success');
+            } else {
+                $('resetError').textContent = r.message;
+                $('resetError').classList.remove('hidden');
+            }
+        });
+
+        // ── Filters ───────────────────────────────────────────────────
+        let searchTimer;
+        $('searchInput').addEventListener('input', e => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                state.search = e.target.value;
+                state.page = 1;
+                loadUsers();
+            }, 300);
+        });
+        $('filterRole').addEventListener('change', e => { state.role = e.target.value; state.page = 1; loadUsers(); });
+        $('filterStatus').addEventListener('change', e => { state.status = e.target.value; state.page = 1; loadUsers(); });
+
+        // ── Pagination ────────────────────────────────────────────────
+        $('btnPrev').addEventListener('click', () => { if (state.page > 1) { state.page--; loadUsers(); } });
+        $('btnNext').addEventListener('click', () => { state.page++; loadUsers(); });
+
+        // ── Modal toggles ─────────────────────────────────────────────
+        $('btnOpenCreate').addEventListener('click', openCreateModal);
+        $('btnCloseModal').addEventListener('click', () => hideModal('userModal'));
+        $('btnCancelModal').addEventListener('click', () => hideModal('userModal'));
+        $('userModalBackdrop').addEventListener('click', () => hideModal('userModal'));
+        $('btnCloseReset').addEventListener('click', () => hideModal('resetModal'));
+        $('btnCancelReset').addEventListener('click', () => hideModal('resetModal'));
+        $('btnCloseView').addEventListener('click', () => hideModal('viewModal'));
+        $('viewModalBackdrop').addEventListener('click', () => hideModal('viewModal'));
+
+        // ── Toggle password visibility ────────────────────────────────
+        $('togglePassword').addEventListener('click', () => {
+            const f = $('fieldPassword');
+            f.type = f.type === 'password' ? 'text' : 'password';
+        });
+
+        // ── Init ──────────────────────────────────────────────────────
+        loadUsers();
+    </script>
+</body>
+</html>

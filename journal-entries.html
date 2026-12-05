@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Journal Entries (Double-Entry Vouchers) — CLOTHERP</title>
@@ -34,7 +53,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 </head>
 <body class="bg-[#090D16] text-slate-100 antialiased selection:bg-blue-600 selection:text-white bg-grid-pattern overflow-x-hidden min-h-screen">
 
@@ -233,18 +252,127 @@
         </div>
     </div>
 
+    <!-- MODAL: JOURNAL VOUCHER DOCUMENT PREVIEW -->
+    <div id="viewJvModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-start justify-center p-4 sm:p-6">
+        <div class="max-w-3xl w-full my-6 space-y-3">
+            <!-- Preview Toolbar -->
+            <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white shadow-xl print:hidden">
+                <div class="flex items-center space-x-2 text-xs font-semibold">
+                    <i data-lucide="file-text" class="w-4 h-4 text-blue-400"></i>
+                    <span>Journal Voucher Document Preview</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button type="button" id="btnPrintJvDoc" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center space-x-1.5 transition">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Print Voucher</span>
+                    </button>
+                    <button type="button" id="btnCloseViewJvModal" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center space-x-1 transition">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        <span>Close</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Document Sheet -->
+            <div id="jvDocumentSheet" class="bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 p-6 sm:p-8 space-y-6" style="background-color: #FFFFFF !important; color: #0F172A !important;">
+                <!-- Document Header -->
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-slate-900 pb-5">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl font-black tracking-tight text-slate-900" style="color: #0F172A !important;">CLOTHERP</span>
+                            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-bold uppercase">Accounting</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1" style="color: #475569 !important;">Clothing Business Enterprise Resource Planning • General Ledger</p>
+                    </div>
+                    <div class="sm:text-right">
+                        <div class="text-lg font-extrabold uppercase tracking-wider text-slate-900" style="color: #0F172A !important;">Journal Voucher</div>
+                        <div class="font-mono text-sm font-bold text-blue-700 mt-0.5" id="docJvNumber" style="color: #1D4ED8 !important;">JV-2026-00001</div>
+                    </div>
+                </div>
+
+                <!-- Metadata Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs" style="background-color: #F8FAFC !important;">
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-500" style="color: #64748B !important;">Voucher Date</div>
+                        <div class="font-mono font-bold text-slate-900 mt-0.5" id="docJvDate" style="color: #0F172A !important;">—</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-500" style="color: #64748B !important;">Source Reference</div>
+                        <div class="font-mono font-bold text-slate-900 mt-0.5" id="docJvRef" style="color: #0F172A !important;">—</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-500" style="color: #64748B !important;">Entry Status</div>
+                        <div class="mt-0.5"><span id="docJvStatus" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">POSTED</span></div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase font-bold text-slate-500" style="color: #64748B !important;">Double-Entry Check</div>
+                        <div class="mt-0.5"><span id="docJvBalanceBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300">BALANCED</span></div>
+                    </div>
+                </div>
+
+                <!-- Narration / Description -->
+                <div class="text-xs">
+                    <div class="text-[10px] uppercase font-bold text-slate-500 mb-1" style="color: #64748B !important;">Particulars / Narration</div>
+                    <div class="p-3 rounded-lg border border-slate-200 bg-white font-medium text-slate-900" id="docJvDesc" style="background-color: #FFFFFF !important; color: #0F172A !important;">—</div>
+                </div>
+
+                <!-- Ledger Lines Table -->
+                <div class="overflow-x-auto border border-slate-300 rounded-lg">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-900 text-white text-[11px] uppercase font-mono" style="background-color: #0F172A !important; color: #FFFFFF !important;">
+                                <th class="py-2.5 px-3 w-10">#</th>
+                                <th class="py-2.5 px-3">Account / Ledger Head</th>
+                                <th class="py-2.5 px-3">Line Narration</th>
+                                <th class="py-2.5 px-3 text-right">Debit (₹)</th>
+                                <th class="py-2.5 px-3 text-right">Credit (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="docJvLinesBody" class="divide-y divide-slate-200">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 font-bold border-t-2 border-slate-900" style="background-color: #F1F5F9 !important; color: #0F172A !important;">
+                                <td colspan="3" class="py-3 px-3 text-right uppercase text-[11px] tracking-wider" style="color: #0F172A !important;">Total Voucher Amount</td>
+                                <td class="py-3 px-3 text-right font-mono text-sm" id="docJvTotalDebit" style="color: #0F172A !important;">₹0.00</td>
+                                <td class="py-3 px-3 text-right font-mono text-sm" id="docJvTotalCredit" style="color: #0F172A !important;">₹0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Signatory Footer -->
+                <div class="grid grid-cols-3 gap-6 pt-8 text-center text-[11px] text-slate-600" style="color: #475569 !important;">
+                    <div class="border-t border-slate-300 pt-2">
+                        <div class="font-bold text-slate-900" id="docJvPreparedBy" style="color: #0F172A !important;">System / Staff</div>
+                        <div>Prepared By</div>
+                    </div>
+                    <div class="border-t border-slate-300 pt-2">
+                        <div class="font-bold text-slate-900" style="color: #0F172A !important;">Accounts Dept.</div>
+                        <div>Checked &amp; Verified</div>
+                    </div>
+                    <div class="border-t border-slate-300 pt-2">
+                        <div class="font-bold text-slate-900" style="color: #0F172A !important;">Authorized Signatory</div>
+                        <div>Approved By</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Script Handling -->
     <script type="module">
         import { requireAuth } from './assets/js/utils/authGuard.js';
         import { accountingService } from './assets/js/services/accountingService.js';
         import { initSidebar } from './assets/js/components/sidebar.js';
-        import { initTopbar } from './assets/js/components/topbar.js';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
         import { PERMISSIONS } from './assets/js/config/permissions.js';
 
         const user = requireAuth({ requiredPermission: PERMISSIONS.JOURNAL_VIEW });
         if (!user) throw new Error('Auth required');
 
         let accountsList = [];
+        let currentJournals = [];
         let journalLines = [
             { accountId: 'acc_5040', debit: 15000, credit: 0, narration: 'Factory Rent' },
             { accountId: 'acc_1020', debit: 0, credit: 15000, narration: 'Bank Payment' }
@@ -282,8 +410,9 @@
         }
 
         function renderTable(journals) {
+            currentJournals = journals || [];
             const tbody = document.getElementById('jvTableBody');
-            tbody.innerHTML = journals.map(j => `
+            tbody.innerHTML = currentJournals.map(j => `
                 <tr class="hover:bg-slate-850/60 transition">
                     <td class="py-3 px-4 font-mono font-bold text-blue-400">${j.journalNumber}</td>
                     <td class="py-3 px-4 font-mono text-slate-400">${j.date}</td>
@@ -297,11 +426,60 @@
                         }">${j.status}</span>
                     </td>
                     <td class="py-3 px-4 text-right">
-                        <button class="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-xs text-slate-300 hover:text-white" onclick="alert('Voucher Lines:\\n${(j.lines || []).map(l => `${l.accountName}: Dr ₹${l.debit} / Cr ₹${l.credit}`).join('\\n')}')">View →</button>
+                        <button type="button" class="btn-view-jv px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-xs text-slate-300 hover:text-white transition" data-id="${j.id}">View →</button>
                     </td>
                 </tr>
             `).join('');
 
+            document.querySelectorAll('.btn-view-jv').forEach(btn => {
+                btn.addEventListener('click', () => openJvPreview(btn.dataset.id));
+            });
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openJvPreview(id) {
+            const j = currentJournals.find(x => String(x.id) === String(id));
+            if (!j) return;
+
+            document.getElementById('docJvNumber').textContent = j.journalNumber || '—';
+            document.getElementById('docJvDate').textContent = j.date || '—';
+            document.getElementById('docJvRef').textContent = j.referenceNumber || 'N/A';
+            document.getElementById('docJvDesc').textContent = j.description || '—';
+            document.getElementById('docJvPreparedBy').textContent = j.createdBy || user.name || 'System';
+
+            const statusEl = document.getElementById('docJvStatus');
+            statusEl.textContent = j.status || 'POSTED';
+            statusEl.className = j.status === 'POSTED'
+                ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
+                : 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300';
+
+            const totalDr = Number(j.totalDebit || 0);
+            const totalCr = Number(j.totalCredit || 0);
+            const isBalanced = Math.abs(totalDr - totalCr) < 0.01;
+            const balEl = document.getElementById('docJvBalanceBadge');
+            balEl.textContent = isBalanced ? '100% BALANCED' : 'UNBALANCED';
+            balEl.className = isBalanced
+                ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300'
+                : 'px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
+
+            const lines = j.lines || [];
+            document.getElementById('docJvLinesBody').innerHTML = lines.length
+                ? lines.map((l, idx) => `
+                    <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}" style="color: #0F172A !important;">
+                        <td class="py-2.5 px-3 font-mono text-slate-500" style="color: #64748B !important;">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-semibold text-slate-900" style="color: #0F172A !important;">${l.accountName || l.accountCode || l.accountId || '—'}</td>
+                        <td class="py-2.5 px-3 text-slate-600" style="color: #475569 !important;">${l.narration || j.description || '—'}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold" style="color: #0F172A !important;">${Number(l.debit || 0) > 0 ? '₹' + Number(l.debit).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '—'}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold" style="color: #0F172A !important;">${Number(l.credit || 0) > 0 ? '₹' + Number(l.credit).toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '—'}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="5" class="py-4 text-center text-slate-500">No ledger lines recorded.</td></tr>`;
+
+            document.getElementById('docJvTotalDebit').textContent = '₹' + totalDr.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+            document.getElementById('docJvTotalCredit').textContent = '₹' + totalCr.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+
+            document.getElementById('viewJvModal').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
         }
 
@@ -391,6 +569,21 @@
             });
             document.getElementById('btnCancelJv').addEventListener('click', () => {
                 document.getElementById('addJvModal').classList.add('hidden');
+            });
+
+            document.getElementById('btnCloseViewJvModal').addEventListener('click', () => {
+                document.getElementById('viewJvModal').classList.add('hidden');
+            });
+            document.getElementById('viewJvModal').addEventListener('click', (e) => {
+                if (e.target.id === 'viewJvModal') {
+                    document.getElementById('viewJvModal').classList.add('hidden');
+                }
+            });
+            document.getElementById('btnPrintJvDoc').addEventListener('click', () => {
+                const sheet = document.getElementById('jvDocumentSheet').outerHTML;
+                const w = window.open('', '_blank', 'width=900,height=700');
+                w.document.write(`<!DOCTYPE html><html><head><title>Journal Voucher</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-white p-6">${sheet}<script>setTimeout(()=>{window.print();},400);<\/script></body></html>`);
+                w.document.close();
             });
 
             document.getElementById('btnAddJvLine').addEventListener('click', () => {

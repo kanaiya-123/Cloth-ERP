@@ -1,7 +1,7 @@
 // CLOTHERP - Reusable User Profile Dropdown & Logout Modal Component
 import { authService } from '../services/authService.js';
 import { getRoleDetails } from '../config/permissions.js';
-import { openProfileModal } from './profileModal.js';
+import { openProfileModal } from './profileModal.js?v=3.7';
 
 /**
  * Initialize Profile Dropdown and Logout Modal on the target container
@@ -145,30 +145,73 @@ function ensureLogoutModal() {
 
     const modal = document.createElement('div');
     modal.id = 'clotherpLogoutModal';
-    modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200';
+    modal.className = 'clotherp-logout-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 hidden';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'logoutModalTitle');
+
     modal.innerHTML = `
-        <div class="relative w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700/80 p-6 shadow-2xl space-y-4 text-center transform scale-95 transition-transform duration-200" id="logoutModalCard">
-            <div class="w-12 h-12 rounded-full bg-red-500/10 text-red-400 flex items-center justify-center mx-auto border border-red-500/20">
-                <i data-lucide="log-out" class="w-6 h-6"></i>
+        <div class="clotherp-logout-card relative w-full max-w-sm rounded-2xl p-6 text-center space-y-4" id="logoutModalCard">
+            <!-- Close 'x' button -->
+            <button id="btnCloseLogoutX" type="button" class="clotherp-logout-btn-close absolute top-3.5 right-3.5 p-1.5 rounded-xl transition flex items-center justify-center cursor-pointer" aria-label="Close modal">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Danger Icon with ambient animated ring -->
+            <div class="clotherp-logout-icon-container relative w-14 h-14 mx-auto flex items-center justify-center">
+                <div class="clotherp-logout-icon-ring absolute inset-0 rounded-full"></div>
+                <div class="clotherp-logout-icon-inner relative w-12 h-12 rounded-full flex items-center justify-center">
+                    <i data-lucide="log-out" class="w-6 h-6"></i>
+                </div>
             </div>
-            <div>
-                <h3 class="text-base font-bold text-white">Sign Out of CLOTHERP?</h3>
-                <p class="text-xs text-slate-400 mt-1">Are you sure you want to end your current session? You will need to sign in again to access ERP modules.</p>
+
+            <!-- Title & Description -->
+            <div class="space-y-1.5">
+                <h3 id="logoutModalTitle" class="clotherp-logout-title text-lg font-bold tracking-tight">Sign Out of CLOTHERP?</h3>
+                <p class="clotherp-logout-desc text-xs leading-relaxed">Are you sure you want to end your current session? You will need to sign in again to access ERP modules.</p>
             </div>
+
+            <!-- Action Buttons -->
             <div class="flex items-center justify-center space-x-3 pt-2">
-                <button id="btnCancelLogout" type="button" class="w-1/2 py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
-                    Cancel
+                <button id="btnCancelLogout" type="button" class="clotherp-logout-btn-cancel w-1/2 py-2.5 px-4 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    <span>Cancel</span>
                 </button>
-                <button id="btnConfirmLogout" type="button" class="w-1/2 py-2 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-lg shadow-red-600/20 transition">
-                    Logout
+                <button id="btnConfirmLogout" type="button" class="clotherp-logout-btn-confirm w-1/2 py-2.5 px-4 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Logout</span>
                 </button>
             </div>
         </div>
     `;
     document.body.appendChild(modal);
 
+    // Event Listeners
     document.getElementById('btnCancelLogout').addEventListener('click', closeLogoutModal);
+    const closeX = document.getElementById('btnCloseLogoutX');
+    if (closeX) closeX.addEventListener('click', closeLogoutModal);
+
+    // Click outside card to dismiss
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeLogoutModal();
+        }
+    });
+
+    // ESC key to dismiss
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeLogoutModal();
+        }
+    });
+
     document.getElementById('btnConfirmLogout').addEventListener('click', async () => {
+        const btn = document.getElementById('btnConfirmLogout');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Signing out...</span>`;
+            if (window.lucide) lucide.createIcons();
+        }
         await authService.logout();
         window.location.href = './login.html?loggedOut=true';
     });
@@ -179,25 +222,27 @@ function ensureLogoutModal() {
 }
 
 export function openLogoutModal() {
+    ensureLogoutModal();
     const modal = document.getElementById('clotherpLogoutModal');
     const card = document.getElementById('logoutModalCard');
     if (!modal) return;
     modal.classList.remove('hidden');
-    setTimeout(() => {
-        modal.classList.remove('opacity-0');
-        if (card) card.classList.remove('scale-95');
-    }, 10);
+    void modal.offsetWidth; // Force reflow
+    requestAnimationFrame(() => {
+        modal.classList.add('clotherp-modal-visible');
+        if (card) card.classList.add('clotherp-card-visible');
+    });
 }
 
 export function closeLogoutModal() {
     const modal = document.getElementById('clotherpLogoutModal');
     const card = document.getElementById('logoutModalCard');
     if (!modal) return;
-    modal.classList.add('opacity-0');
-    if (card) card.classList.add('scale-95');
+    modal.classList.remove('clotherp-modal-visible');
+    if (card) card.classList.remove('clotherp-card-visible');
     setTimeout(() => {
         modal.classList.add('hidden');
-    }, 200);
+    }, 250);
 }
 
 function showNotificationToast(msg) {

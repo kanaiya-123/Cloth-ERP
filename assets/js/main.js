@@ -63,7 +63,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 7. Route Placeholder Handler
     initPlaceholderRoutes();
+
+    // 8. Landing Page Theme Toggle
+    initLandingThemeToggle();
 });
+
+function initLandingThemeToggle() {
+    const btn = document.getElementById('btnLandingThemeToggle');
+    const mount = document.getElementById('landingThemeIconMount');
+    if (!btn) return;
+
+    const updateBtn = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        btn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+        if (mount) {
+            mount.innerHTML = isDark
+                ? `<i data-lucide="moon" class="w-4 h-4 text-white"></i>`
+                : `<i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>`;
+            if (window.lucide) lucide.createIcons();
+        }
+    };
+    updateBtn();
+
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const isDark = document.documentElement.classList.contains('dark');
+        const nextTheme = isDark ? 'light' : 'dark';
+        if (nextTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+        localStorage.setItem('clotherp_theme', nextTheme);
+        updateBtn();
+        window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: nextTheme, isDark: nextTheme === 'dark' } }));
+    });
+}
 
 // Interactive Sales & GST Invoicing Engine
 function initSalesGSTCalculator() {

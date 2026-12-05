@@ -59,9 +59,12 @@ export async function switchUserRole(targetRole) {
     const acc = ROLE_ACCOUNTS.find(a => a.role === targetRole);
     if (!acc) return false;
 
-    await authService.login(acc.email, acc.password, true);
-    window.location.reload();
-    return true;
+    const res = await authService.login(acc.email, acc.password, true);
+    if (res && res.success) {
+        window.location.reload();
+        return true;
+    }
+    return false;
 }
 
 /**

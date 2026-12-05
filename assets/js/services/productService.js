@@ -1,5 +1,6 @@
-// CLOTHERP - Product & Variant Service
+// CLOTHERP - Product & Variant Service (SQL Server Synced)
 import { productStore, STORAGE_KEYS } from './productStore.js';
+import { apiClient } from './apiClient.js';
 
 class ProductService {
     /**
@@ -153,6 +154,36 @@ class ProductService {
 
         products.unshift(newProduct);
         productStore.set(STORAGE_KEYS.PRODUCTS, products);
+
+        // Sync to SQL Server database via /api/products
+        if (apiClient.getToken()) {
+            try {
+                const variants = (newProduct.variants && newProduct.variants.length > 0)
+                    ? newProduct.variants
+                    : [{ sku: newProduct.code, color: 'Standard', size: 'Free', costPrice: newProduct.baseCostPrice, sellingPrice: newProduct.baseSellingPrice, stockQty: 0 }];
+                for (const v of variants) {
+                    await apiClient.post('/api/products', {
+                        sku: v.sku || `${newProduct.code}-${Date.now()}`,
+                        name: newProduct.name,
+                        category: newProduct.category || '',
+                        brand: newProduct.brand || '',
+                        color: v.color || '',
+                        size: v.size || '',
+                        mrpPrice: parseFloat(v.sellingPrice || newProduct.baseSellingPrice || 0),
+                        salePrice: parseFloat(v.sellingPrice || newProduct.baseSellingPrice || 0),
+                        purchasePrice: parseFloat(v.costPrice || newProduct.baseCostPrice || 0),
+                        stockQty: parseInt(v.stockQty || 0, 10),
+                        lowStockThreshold: 10,
+                        unit: 'PCS',
+                        gstRate: parseFloat(String(newProduct.gstRate || '5').replace('%', '')) || 5,
+                        description: newProduct.description || ''
+                    });
+                }
+            } catch (e) {
+                console.warn('SQL Server product sync notice:', e.message);
+            }
+        }
+
         return { success: true, data: newProduct };
     }
 
@@ -241,7 +272,7 @@ class ProductService {
     }
 
     _delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
+        return Promise.resolve();
     }
 }
 

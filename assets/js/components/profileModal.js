@@ -9,17 +9,17 @@ export function initProfileModal() {
 
     const modalMarkup = `
         <div id="clotherpProfileModalContainer" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm transition-opacity duration-300">
-            <div class="bg-slate-900 border border-slate-700/90 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div class="clotherp-modal-box bg-slate-900 border border-slate-700/90 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 
                 <!-- MODAL HEADER -->
-                <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="clotherp-modal-header px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
                     <div class="flex items-center space-x-3">
                         <div id="modalUserAvatarBadge" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-lg shadow-blue-500/25">
                             PS
                         </div>
                         <div>
                             <h2 class="text-base font-bold text-white flex items-center space-x-2">
-                                <span id="modalUserName">Priya Sharma</span>
+                                <span id="modalUserName" class="clotherp-modal-user-name">Priya Sharma</span>
                                 <span id="modalUserRoleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-blue-500/20 text-blue-300 border border-blue-500/30">SalesStaff</span>
                             </h2>
                             <p id="modalUserEmail" class="text-xs text-slate-400 font-mono">sales@clotherp.local</p>
@@ -27,7 +27,7 @@ export function initProfileModal() {
                     </div>
 
                     <!-- Header Nav Tabs -->
-                    <div class="hidden sm:flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+                    <div class="hidden sm:flex items-center clotherp-modal-tabs-bar bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
                         <button type="button" id="tabBtnProfile" class="profile-tab-btn px-3.5 py-1.5 rounded-lg font-semibold transition bg-blue-600 text-white shadow" data-tab="profile">
                             <span class="flex items-center space-x-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i><span>My Profile</span></span>
                         </button>
@@ -58,7 +58,7 @@ export function initProfileModal() {
                 </div>
 
                 <!-- MODAL BODY -->
-                <div class="flex-1 overflow-y-auto p-5 sm:p-6 custom-sidebar-scroll bg-slate-900/60">
+                <div class="clotherp-modal-body flex-1 overflow-y-auto p-5 sm:p-6 custom-sidebar-scroll bg-slate-900/60">
                     
                     <!-- TAB 1: MY PROFILE -->
                     <div id="profileTabContentProfile" class="tab-pane space-y-6">
@@ -218,38 +218,41 @@ export function initProfileModal() {
                     <!-- TAB 3: SESSION LOG -->
                     <div id="profileTabContentSessions" class="tab-pane hidden space-y-6">
                         <!-- Current Session Banner -->
-                        <div class="p-4 rounded-2xl bg-gradient-to-r from-blue-950/60 to-slate-900 border border-blue-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="clotherp-session-banner p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-center space-x-3.5">
-                                <div class="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold">
+                                <div class="clotherp-session-icon w-10 h-10 rounded-xl flex items-center justify-center font-bold flex-shrink-0">
                                     <i data-lucide="monitor" class="w-5 h-5"></i>
                                 </div>
                                 <div>
                                     <div class="flex items-center space-x-2">
-                                        <span class="text-sm font-bold text-white">Current Active Session</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Live Now</span>
+                                        <span class="clotherp-session-title text-sm font-bold">Current Active Session</span>
+                                        <span class="clotherp-session-live-badge px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center space-x-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-indicator mr-1"></span>
+                                            Live Now
+                                        </span>
                                     </div>
-                                    <p class="text-xs text-slate-400 mt-0.5" id="currentSessionDeviceInfo">Desktop Chrome • 127.0.0.1 (Local POS)</p>
+                                    <p class="clotherp-session-device text-xs mt-0.5" id="currentSessionDeviceInfo">Desktop Chrome • 127.0.0.1 (Local POS)</p>
                                 </div>
                             </div>
-                            <button type="button" id="btnTerminateOthers" class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-semibold transition flex items-center space-x-1.5 self-start sm:self-auto">
+                            <button type="button" id="btnTerminateOthers" class="clotherp-btn-terminate px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 self-start sm:self-auto">
                                 <i data-lucide="shield-alert" class="w-4 h-4"></i>
                                 <span>Terminate Other Sessions</span>
                             </button>
                         </div>
 
                         <!-- Session Logs Table -->
-                        <div class="rounded-2xl border border-slate-800 bg-slate-950/80 overflow-hidden">
-                            <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
-                                <div class="font-bold text-xs text-white uppercase tracking-wider flex items-center space-x-2">
-                                    <i data-lucide="history" class="w-4 h-4 text-blue-400"></i>
-                                    <span>Terminal & Device Access History</span>
+                        <div class="clotherp-session-table-card rounded-2xl overflow-hidden">
+                            <div class="clotherp-session-table-header px-5 py-3 border-b flex items-center justify-between">
+                                <div class="font-bold text-xs uppercase tracking-wider flex items-center space-x-2">
+                                    <i data-lucide="history" class="w-4 h-4 text-blue-500"></i>
+                                    <span class="clotherp-session-table-title">Terminal & Device Access History</span>
                                 </div>
-                                <span class="text-[11px] text-slate-400 font-mono" id="sessionLogCount">Showing past entries</span>
+                                <span class="text-[11px] font-mono text-slate-400" id="sessionLogCount">Showing past entries</span>
                             </div>
 
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left text-xs">
-                                    <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-800">
+                                    <thead class="clotherp-session-thead uppercase text-[10px] font-bold border-b">
                                         <tr>
                                             <th class="py-3 px-4">Device & Browser</th>
                                             <th class="py-3 px-4">IP Address</th>
@@ -258,7 +261,7 @@ export function initProfileModal() {
                                             <th class="py-3 px-4">Status</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="sessionLogsTbody" class="divide-y divide-slate-800/60 font-mono text-[11px] text-slate-300">
+                                    <tbody id="sessionLogsTbody" class="divide-y font-mono text-[11px]">
                                         <!-- Rendered dynamically -->
                                     </tbody>
                                 </table>
@@ -391,10 +394,12 @@ export function openProfileModal(tab = 'profile') {
 
 function switchTab(tab) {
     activeTab = tab;
-    // Update tab button classes
+    // Update tab button classes & active state
     document.querySelectorAll('.profile-tab-btn').forEach(btn => {
         const btnTab = btn.getAttribute('data-tab');
-        if (btnTab === tab) {
+        const isActive = btnTab === tab;
+        btn.setAttribute('data-active', isActive ? 'true' : 'false');
+        if (isActive) {
             btn.className = 'profile-tab-btn px-3.5 py-1.5 rounded-lg font-semibold transition bg-blue-600 text-white shadow';
         } else {
             btn.className = 'profile-tab-btn px-3.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white';
@@ -468,25 +473,36 @@ function loadSessionLogs() {
     }
 
     tbody.innerHTML = logs.map(l => {
-        let badgeColor = 'bg-slate-800 text-slate-400 border-slate-700';
-        if (l.status === 'Active' || l.isCurrent) badgeColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-        else if (l.status.includes('Terminated')) badgeColor = 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+        let badgeClass = 'session-badge-neutral';
+        let dotColor = 'bg-slate-400';
+        
+        if (l.status === 'Active' || l.isCurrent) {
+            badgeClass = 'session-badge-active';
+            dotColor = 'bg-emerald-500';
+        } else if (l.status.includes('Terminated')) {
+            badgeClass = 'session-badge-terminated';
+            dotColor = 'bg-rose-500';
+        } else if (l.status.includes('Expired')) {
+            badgeClass = 'session-badge-expired';
+            dotColor = 'bg-amber-500';
+        }
 
         const d = new Date(l.loginTime);
         const timeStr = d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
         return `
-            <tr class="hover:bg-slate-900/40 transition">
-                <td class="py-3 px-4 text-white font-sans font-medium flex items-center space-x-2">
-                    <i data-lucide="${l.device.includes('Tablet') ? 'tablet' : 'laptop'}" class="w-4 h-4 text-slate-400"></i>
-                    <span>${l.device}</span>
-                    ${l.isCurrent ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">This Device</span>' : ''}
+            <tr class="transition">
+                <td class="py-3 px-4 font-sans font-medium flex items-center space-x-2">
+                    <i data-lucide="${l.device.includes('Tablet') ? 'tablet' : 'laptop'}" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                    <span class="session-device-name">${l.device}</span>
+                    ${l.isCurrent ? '<span class="session-this-device-badge text-[9px] font-bold px-2 py-0.5 rounded-md">This Device</span>' : ''}
                 </td>
                 <td class="py-3 px-4 font-mono">${l.ipAddress}</td>
-                <td class="py-3 px-4 font-sans text-slate-300">${l.location}</td>
+                <td class="py-3 px-4 font-sans">${l.location}</td>
                 <td class="py-3 px-4 font-mono text-slate-400">${timeStr}</td>
                 <td class="py-3 px-4">
-                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeColor}">
+                    <span class="session-status-badge ${badgeClass} inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full ${dotColor} mr-1.5 ${l.isCurrent ? 'pulse-indicator' : ''}"></span>
                         ${l.status}
                     </span>
                 </td>

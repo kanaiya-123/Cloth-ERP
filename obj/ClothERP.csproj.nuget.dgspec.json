@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\bca7\\ClothERP\\ClothERP\\ClothERP.csproj": {}
+    "D:\\bca7\\dotnetproject\\Cloth-ERP\\ClothERP.csproj": {}
   },
   "projects": {
-    "D:\\bca7\\ClothERP\\ClothERP\\ClothERP.csproj": {
+    "D:\\bca7\\dotnetproject\\Cloth-ERP\\ClothERP.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\bca7\\ClothERP\\ClothERP\\ClothERP.csproj",
+        "projectUniqueName": "D:\\bca7\\dotnetproject\\Cloth-ERP\\ClothERP.csproj",
         "projectName": "ClothERP",
-        "projectPath": "D:\\bca7\\ClothERP\\ClothERP\\ClothERP.csproj",
+        "projectPath": "D:\\bca7\\dotnetproject\\Cloth-ERP\\ClothERP.csproj",
         "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
-        "outputPath": "D:\\bca7\\ClothERP\\ClothERP\\obj\\",
+        "outputPath": "D:\\bca7\\dotnetproject\\Cloth-ERP\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -36,6 +36,9 @@
           }
         },
         "warningProperties": {
+          "noWarn": [
+            "NU1900"
+          ],
           "warnAsError": [
             "NU1605"
           ]
@@ -51,6 +54,30 @@
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
+          "dependencies": {
+            "BCrypt.Net-Next": {
+              "target": "Package",
+              "version": "[4.0.3, )"
+            },
+            "Microsoft.AspNetCore.Authentication.JwtBearer": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
+            "Microsoft.EntityFrameworkCore.SqlServer": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
+            "Microsoft.EntityFrameworkCore.Tools": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[7.2.0, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",

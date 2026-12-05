@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — CLOTHERP Clothing Management ERP</title>
@@ -33,12 +51,67 @@
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     
-    <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <!-- Custom Stylesheet with Cache Buster -->
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
+    
+    <style>
+        /* Bulletproof typography for Auth Showcase Panel (Always luminous light on deep luxury navy) */
+        .auth-showcase-panel,
+        html:not(.dark) .auth-showcase-panel,
+        html.dark .auth-showcase-panel {
+            background: linear-gradient(155deg, #070C18 0%, #0D1730 50%, #081024 100%) !important;
+            border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #FFFFFF !important;
+        }
+        .auth-showcase-panel h2,
+        .auth-showcase-panel .auth-showcase-title,
+        html:not(.dark) .auth-showcase-panel .auth-showcase-title,
+        html:not(.dark) .auth-showcase-panel h2 {
+            color: #FFFFFF !important;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7) !important;
+        }
+        .auth-showcase-panel p,
+        .auth-showcase-panel .auth-showcase-desc,
+        html:not(.dark) .auth-showcase-panel .auth-showcase-desc,
+        html:not(.dark) .auth-showcase-panel p {
+            color: #CBD5E1 !important;
+        }
+        .auth-showcase-panel .auth-feature-pill,
+        html:not(.dark) .auth-showcase-panel .auth-feature-pill {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            backdrop-filter: blur(12px) !important;
+            transition: all 0.25s ease !important;
+        }
+        .auth-showcase-panel .auth-feature-pill:hover,
+        html:not(.dark) .auth-showcase-panel .auth-feature-pill:hover {
+            background: rgba(255, 255, 255, 0.09) !important;
+            border-color: rgba(96, 165, 250, 0.45) !important;
+            transform: translateX(4px);
+        }
+        .auth-showcase-panel .auth-pill-title,
+        html:not(.dark) .auth-showcase-panel .auth-pill-title {
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+        .auth-showcase-panel .auth-pill-desc,
+        html:not(.dark) .auth-showcase-panel .auth-pill-desc {
+            color: #CBD5E1 !important;
+        }
+        .auth-showcase-panel .auth-showcase-footer,
+        html:not(.dark) .auth-showcase-panel .auth-showcase-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+            color: #CBD5E1 !important;
+        }
+        .auth-showcase-panel .auth-showcase-footer span,
+        html:not(.dark) .auth-showcase-panel .auth-showcase-footer span {
+            color: #CBD5E1 !important;
+        }
+    </style>
 </head>
 <body class="bg-[#090D16] text-slate-100 antialiased selection:bg-blue-600 selection:text-white bg-grid-pattern min-h-screen flex flex-col justify-between">
 
-    <!-- Top Simple Brand Header -->
+    <!-- Top Brand Header -->
     <header class="py-4 px-6 border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
             <a href="./index.html" class="flex items-center space-x-3 group">
@@ -46,80 +119,100 @@
                     <i data-lucide="layers" class="w-4 h-4 text-white"></i>
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-lg font-extrabold tracking-wider text-white font-mono">CLOTH<span class="text-blue-400">ERP</span></span>
+                    <span class="text-lg font-extrabold tracking-wider font-mono text-slate-900 dark:text-white">CLOTH<span class="text-blue-600">ERP</span></span>
                     <span class="text-[8px] uppercase tracking-widest text-slate-400 -mt-1 font-semibold">Clothing ERP</span>
                 </div>
             </a>
 
-            <a href="./index.html" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center space-x-1.5 transition">
-                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                <span>Back to Home</span>
-            </a>
+            <div class="flex items-center space-x-3">
+                <!-- Theme Toggle Button -->
+                <button 
+                    id="btnThemeToggle" 
+                    type="button" 
+                    class="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 hover:bg-slate-850 text-slate-300 hover:text-white transition focus:outline-none flex items-center justify-center w-9 h-9" 
+                    title="Switch to Light Mode"
+                >
+                    <span id="loginThemeIconMount" class="flex items-center justify-center">
+                        <i data-lucide="moon" class="w-4 h-4 text-white"></i>
+                    </span>
+                </button>
+                <a href="./index.html" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 flex items-center space-x-1.5 transition">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
         </div>
     </header>
 
     <!-- Main Authentication Viewport -->
     <main class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/80 overflow-hidden">
+        <div class="auth-card w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl">
             
             <!-- Left Side: Brand Showcase & Value Pitch (Desktop Only) -->
-            <div class="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950/40 p-8 flex-col justify-between border-r border-slate-800 relative overflow-hidden">
-                <!-- Radial Accent -->
-                <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-600/15 blur-3xl pointer-events-none"></div>
+            <div class="auth-showcase-panel hidden lg:flex lg:col-span-5 p-8 flex-col justify-between relative overflow-hidden" style="background: linear-gradient(155deg, #070C18 0%, #0D1730 50%, #081024 100%) !important; color: #FFFFFF !important;">
+                <!-- Radial Ambient Glows -->
+                <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-blue-600/20 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-indigo-600/20 blur-3xl pointer-events-none"></div>
 
                 <div class="space-y-6 relative z-10">
-                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-300">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-xs font-semibold text-blue-300 shadow-sm shadow-blue-500/10">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-indicator"></span>
-                        <span>Enterprise Cloud v1.0</span>
+                        <span class="font-mono text-[11px] tracking-wide text-blue-200">Enterprise Apparel Cloud v2.0</span>
                     </div>
 
                     <div>
-                        <h2 class="text-2xl font-bold text-white tracking-tight leading-snug">
+                        <h2 class="auth-showcase-title text-2xl font-extrabold tracking-tight leading-snug" style="color: #FFFFFF !important; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7) !important;">
                             Everything Your Clothing Business Needs.
                         </h2>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p class="auth-showcase-desc text-xs mt-2.5 leading-relaxed" style="color: #CBD5E1 !important;">
                             Sign in to access real-time apparel stock matrices, GST POS billing, supplier PO tracking, and multi-branch P&L reports.
                         </p>
                     </div>
 
-                    <!-- Mini Capability Feature Badges -->
-                    <div class="space-y-2.5 pt-2">
-                        <div class="flex items-center space-x-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                            <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
-                                <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                    <!-- Modern Glass Feature Cards -->
+                    <div class="space-y-3 pt-2">
+                        <div class="auth-feature-pill flex items-center space-x-3.5 p-3 rounded-2xl" style="background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important;">
+                            <div class="auth-pill-icon-box w-9 h-9 rounded-xl bg-blue-500/25 border border-blue-400/50 text-blue-300 flex items-center justify-center flex-shrink-0 shadow-inner">
+                                <i data-lucide="tag" class="w-4 h-4 text-blue-200"></i>
                             </div>
                             <div>
-                                <div class="text-xs font-bold text-slate-200">Garment Variant Matrices</div>
-                                <div class="text-[10px] text-slate-400">Sizes, colors, SKU & barcode sync</div>
+                                <div class="auth-pill-title text-xs font-bold" style="color: #FFFFFF !important;">Garment Variant Matrices</div>
+                                <div class="auth-pill-desc text-[11px]" style="color: #CBD5E1 !important;">Sizes, colors, SKU & barcode sync</div>
                             </div>
                         </div>
 
-                        <div class="flex items-center space-x-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                            <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                                <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                        <div class="auth-feature-pill flex items-center space-x-3.5 p-3 rounded-2xl" style="background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important;">
+                            <div class="auth-pill-icon-box w-9 h-9 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 flex items-center justify-center flex-shrink-0 shadow-inner">
+                                <i data-lucide="receipt" class="w-4 h-4 text-emerald-200"></i>
                             </div>
                             <div>
-                                <div class="text-xs font-bold text-slate-200">5% Apparel GST Billing</div>
-                                <div class="text-[10px] text-slate-400">Automated CGST/SGST POS & B2B</div>
+                                <div class="auth-pill-title text-xs font-bold" style="color: #FFFFFF !important;">5% Apparel GST Billing</div>
+                                <div class="auth-pill-desc text-[11px]" style="color: #CBD5E1 !important;">Automated CGST/SGST POS & B2B</div>
                             </div>
                         </div>
 
-                        <div class="flex items-center space-x-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                            <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                                <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                        <div class="auth-feature-pill flex items-center space-x-3.5 p-3 rounded-2xl" style="background: rgba(255, 255, 255, 0.06) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important;">
+                            <div class="auth-pill-icon-box w-9 h-9 rounded-xl bg-amber-500/25 border border-amber-400/50 text-amber-300 flex items-center justify-center flex-shrink-0 shadow-inner">
+                                <i data-lucide="truck" class="w-4 h-4 text-amber-200"></i>
                             </div>
                             <div>
-                                <div class="text-xs font-bold text-slate-200">Freight & LR Number Log</div>
-                                <div class="text-[10px] text-slate-400">Audit trail from supplier to store</div>
+                                <div class="auth-pill-title text-xs font-bold" style="color: #FFFFFF !important;">Freight & LR Number Log</div>
+                                <div class="auth-pill-desc text-[11px]" style="color: #CBD5E1 !important;">Audit trail from supplier to store</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Bottom Status -->
-                <div class="pt-6 border-t border-slate-800/80 text-[11px] text-slate-500 flex justify-between items-center font-mono">
-                    <span>Role-Based Access Control</span>
-                    <span class="text-emerald-400">● 99.9% Uptime</span>
+                <div class="auth-showcase-footer pt-6 text-[11px] flex justify-between items-center font-mono" style="border-top: 1px solid rgba(255, 255, 255, 0.12) !important; color: #CBD5E1 !important;">
+                    <span class="flex items-center space-x-1.5" style="color: #CBD5E1 !important;">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-400"></i>
+                        <span style="color: #CBD5E1 !important;">RBAC Security</span>
+                    </span>
+                    <span class="uptime-badge flex items-center space-x-1" style="color: #34D399 !important;">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span style="color: #34D399 !important; font-weight: 600;">99.9% Cloud Uptime</span>
+                    </span>
                 </div>
             </div>
 
@@ -129,20 +222,20 @@
                     
                     <!-- Header -->
                     <div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Welcome Back</h1>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Sign in to manage your clothing business.</p>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Welcome Back</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in to manage your clothing business & operations.</p>
                     </div>
 
                     <!-- Notification / Global Error Container -->
-                    <div id="loginFeedback" class="hidden p-3.5 rounded-xl text-xs flex items-start space-x-2.5 border transition-all"></div>
+                    <div id="loginFeedback" class="hidden p-3.5 rounded-xl text-xs flex items-start space-x-2.5 transition-all"></div>
 
                     <!-- Login Form -->
                     <form id="loginForm" class="space-y-4" novalidate>
                         
                         <!-- Email or Username Field -->
                         <div class="space-y-1.5">
-                            <label for="identifier" class="block text-xs font-semibold text-slate-300">
-                                Email or Username <span class="text-red-400">*</span>
+                            <label for="identifier" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                Email or Username <span class="text-red-500">*</span>
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -152,21 +245,21 @@
                                     type="text" 
                                     id="identifier" 
                                     name="identifier" 
-                                    autocomplete="username"
+                                    autocomplete="username" 
                                     placeholder="e.g. admin@clotherp.local or admin"
-                                    class="w-full pl-10 pr-3.5 py-2.5 bg-slate-950/70 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition"
+                                    class="auth-input w-full pl-10 pr-3.5 py-2.5 rounded-xl text-sm placeholder-slate-400 focus:outline-none"
                                 >
                             </div>
-                            <div id="identifierError" class="hidden text-[11px] text-red-400 font-medium pt-0.5"></div>
+                            <div id="identifierError" class="hidden text-[11px] text-red-500 font-medium pt-0.5"></div>
                         </div>
 
                         <!-- Password Field -->
                         <div class="space-y-1.5">
                             <div class="flex items-center justify-between">
-                                <label for="password" class="block text-xs font-semibold text-slate-300">
-                                    Password <span class="text-red-400">*</span>
+                                <label for="password" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                    Password <span class="text-red-500">*</span>
                                 </label>
-                                <a href="./forgot-password.html" class="text-xs text-blue-400 hover:text-blue-300 font-semibold transition">
+                                <a href="./forgot-password.html" class="text-xs text-blue-600 dark:text-blue-400 hover:underline font-semibold transition">
                                     Forgot password?
                                 </a>
                             </div>
@@ -178,20 +271,20 @@
                                     type="password" 
                                     id="password" 
                                     name="password" 
-                                    autocomplete="current-password"
+                                    autocomplete="current-password" 
                                     placeholder="••••••••••••"
-                                    class="w-full pl-10 pr-10 py-2.5 bg-slate-950/70 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition"
+                                    class="auth-input w-full pl-10 pr-10 py-2.5 rounded-xl text-sm placeholder-slate-400 focus:outline-none"
                                 >
                                 <button 
                                     type="button" 
                                     id="togglePassword" 
                                     aria-label="Show or hide password"
-                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 transition focus:outline-none"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition focus:outline-none"
                                 >
                                     <i data-lucide="eye" id="eyeIcon" class="w-4 h-4"></i>
                                 </button>
                             </div>
-                            <div id="passwordError" class="hidden text-[11px] text-red-400 font-medium pt-0.5"></div>
+                            <div id="passwordError" class="hidden text-[11px] text-red-500 font-medium pt-0.5"></div>
                         </div>
 
                         <!-- Remember Me -->
@@ -200,9 +293,9 @@
                                 <input 
                                     type="checkbox" 
                                     id="rememberMe" 
-                                    class="w-4 h-4 rounded bg-slate-950 border-slate-700 text-blue-600 focus:ring-blue-500 focus:ring-offset-slate-900"
+                                    class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                                 >
-                                <span class="text-xs text-slate-300">Remember my account</span>
+                                <span class="text-xs text-slate-600 dark:text-slate-300">Remember my account</span>
                             </label>
                         </div>
 
@@ -210,7 +303,7 @@
                         <button 
                             type="submit" 
                             id="submitBtn" 
-                            class="btn-primary w-full py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-xl shadow-blue-600/25 flex items-center justify-center space-x-2 transition-all mt-2"
+                            class="btn-primary w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-600 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center space-x-2 transition-all mt-2"
                         >
                             <span id="btnText">Sign In</span>
                             <i data-lucide="arrow-right" id="btnIcon" class="w-4 h-4"></i>
@@ -218,33 +311,33 @@
                     </form>
 
                     <!-- Development Demo Quick Autofill Section -->
-                    <div class="pt-6 border-t border-slate-800">
-                        <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/90 space-y-2.5">
+                    <div class="pt-5 border-t border-slate-200 dark:border-slate-800">
+                        <div class="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2.5">
                             <div class="flex items-center justify-between">
-                                <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider font-mono flex items-center">
+                                <span class="text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider font-mono flex items-center">
                                     <i data-lucide="terminal" class="w-3.5 h-3.5 mr-1.5"></i>
                                     Development Demo Access
                                 </span>
-                                <span class="text-[10px] text-slate-500">1-Click Login</span>
+                                <span class="text-[10px] text-slate-400 font-mono">1-Click Autofill</span>
                             </div>
-                            <p class="text-[11px] text-slate-400">Select any role to auto-populate credentials for testing:</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Select any role to auto-populate credentials for testing:</p>
                             
                             <div class="grid grid-cols-2 gap-2 pt-1">
-                                <button type="button" class="demo-login-btn p-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-700 text-left transition" data-email="admin@clotherp.local" data-pass="Admin@123">
-                                    <div class="text-xs font-bold text-blue-300">Admin</div>
-                                    <div class="text-[10px] text-slate-400 font-mono">Full Access</div>
+                                <button type="button" class="demo-login-btn demo-pill-admin p-2.5 rounded-xl border text-left transition hover:scale-[1.02]" data-email="admin@clotherp.local" data-pass="Admin@123">
+                                    <div class="text-xs font-bold">Admin</div>
+                                    <div class="text-[10px] opacity-75 font-mono">Full Access</div>
                                 </button>
-                                <button type="button" class="demo-login-btn p-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-700 text-left transition" data-email="manager@clotherp.local" data-pass="Manager@123">
-                                    <div class="text-xs font-bold text-emerald-300">Manager</div>
-                                    <div class="text-[10px] text-slate-400 font-mono">Operations</div>
+                                <button type="button" class="demo-login-btn demo-pill-manager p-2.5 rounded-xl border text-left transition hover:scale-[1.02]" data-email="manager@clotherp.local" data-pass="Manager@123">
+                                    <div class="text-xs font-bold">Manager</div>
+                                    <div class="text-[10px] opacity-75 font-mono">Operations</div>
                                 </button>
-                                <button type="button" class="demo-login-btn p-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-700 text-left transition" data-email="sales@clotherp.local" data-pass="Sales@123">
-                                    <div class="text-xs font-bold text-sky-300">Sales Staff</div>
-                                    <div class="text-[10px] text-slate-400 font-mono">POS & Billing</div>
+                                <button type="button" class="demo-login-btn demo-pill-sales p-2.5 rounded-xl border text-left transition hover:scale-[1.02]" data-email="sales@clotherp.local" data-pass="Sales@123">
+                                    <div class="text-xs font-bold">Sales Staff</div>
+                                    <div class="text-[10px] opacity-75 font-mono">POS & Billing</div>
                                 </button>
-                                <button type="button" class="demo-login-btn p-2 rounded-lg bg-slate-900 hover:bg-slate-850 border border-slate-700 text-left transition" data-email="purchase@clotherp.local" data-pass="Purchase@123">
-                                    <div class="text-xs font-bold text-amber-300">Purchase Staff</div>
-                                    <div class="text-[10px] text-slate-400 font-mono">Suppliers & LR</div>
+                                <button type="button" class="demo-login-btn demo-pill-purchase p-2.5 rounded-xl border text-left transition hover:scale-[1.02]" data-email="purchase@clotherp.local" data-pass="Purchase@123">
+                                    <div class="text-xs font-bold">Purchase Staff</div>
+                                    <div class="text-[10px] opacity-75 font-mono">Suppliers & LR</div>
                                 </button>
                             </div>
                         </div>
@@ -252,7 +345,7 @@
 
                     <!-- Footer Help -->
                     <div class="text-center text-xs text-slate-500">
-                        Need assistance? Contact your system administrator or <a href="./index.html" class="text-blue-400 hover:underline">return to home</a>.
+                        Need assistance? Contact your system administrator or <a href="./index.html" class="text-blue-600 dark:text-blue-400 hover:underline">return to home</a>.
                     </div>
 
                 </div>
@@ -263,7 +356,7 @@
 
     <!-- Simple Footer -->
     <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800/80 bg-slate-950/40">
-        © 2026 CLOTHERP. All rights reserved. • Enterprise Garment ERP
+        © 2026 CLOTHERP. All rights reserved. • Enterprise Garment ERP Architecture
     </footer>
 
     <!-- Script Handling -->
@@ -318,11 +411,12 @@
                 btn.addEventListener('click', () => {
                     const email = btn.getAttribute('data-email');
                     const pass = btn.getAttribute('data-pass');
-                    identifierInput.value = email;
-                    passwordInput.value = pass;
-                    clearErrors();
-                    hideFeedback();
-                    identifierInput.focus();
+                    if (email && pass) {
+                        identifierInput.value = email;
+                        passwordInput.value = pass;
+                        clearErrors();
+                        showFeedback(`Credentials populated for ${btn.querySelector('.text-xs').textContent}. Click 'Sign In' to proceed.`, 'info');
+                    }
                 });
             });
 
@@ -381,30 +475,29 @@
             function clearErrors() {
                 [identifierInput, passwordInput].forEach(inp => {
                     inp.classList.remove('border-red-500', 'focus:ring-red-500/50');
-                    inp.classList.add('border-slate-700', 'focus:ring-blue-500/50');
                 });
                 identifierError.classList.add('hidden');
                 passwordError.classList.add('hidden');
             }
 
             function showFeedback(msg, type) {
-                feedbackEl.classList.remove('hidden', 'bg-red-500/10', 'border-red-500/30', 'text-red-300', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300', 'bg-blue-500/10', 'border-blue-500/30', 'text-blue-300');
+                feedbackEl.classList.remove('hidden', 'auth-alert-error', 'auth-alert-success', 'auth-alert-info');
                 
-                let iconName = 'alert-circle';
+                let iconName = 'info';
                 if (type === 'error') {
-                    feedbackEl.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-300');
+                    feedbackEl.classList.add('auth-alert-error');
                     iconName = 'alert-octagon';
                 } else if (type === 'success') {
-                    feedbackEl.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+                    feedbackEl.classList.add('auth-alert-success');
                     iconName = 'check-circle';
                 } else {
-                    feedbackEl.classList.add('bg-blue-500/10', 'border-blue-500/30', 'text-blue-300');
+                    feedbackEl.classList.add('auth-alert-info');
                     iconName = 'info';
                 }
 
                 feedbackEl.innerHTML = `
                     <i data-lucide="${iconName}" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
-                    <span>${msg}</span>
+                    <span class="font-medium">${msg}</span>
                 `;
                 if (window.lucide) lucide.createIcons();
             }
@@ -425,6 +518,40 @@
                     btnIcon.classList.remove('animate-spin');
                 }
                 if (window.lucide) lucide.createIcons();
+            }
+
+            // Theme Toggle Handler
+            const themeBtn = document.getElementById('btnThemeToggle');
+            const iconMount = document.getElementById('loginThemeIconMount');
+            if (themeBtn) {
+                const updateThemeBtn = () => {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const tip = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+                    themeBtn.setAttribute('title', tip);
+                    if (iconMount) {
+                        iconMount.innerHTML = isDark
+                            ? `<i data-lucide="moon" class="w-4 h-4 text-white"></i>`
+                            : `<i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>`;
+                        if (window.lucide) lucide.createIcons();
+                    }
+                };
+                updateThemeBtn();
+
+                themeBtn.addEventListener('click', () => {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const nextTheme = isDark ? 'light' : 'dark';
+                    if (nextTheme === 'dark') {
+                        document.documentElement.classList.add('dark');
+                        document.documentElement.classList.remove('light');
+                        document.documentElement.setAttribute('data-theme', 'dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        document.documentElement.classList.add('light');
+                        document.documentElement.setAttribute('data-theme', 'light');
+                    }
+                    localStorage.setItem('clotherp_theme', nextTheme);
+                    updateThemeBtn();
+                });
             }
         });
     </script>

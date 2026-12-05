@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.
+                    remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sale Order & Invoice Details — CLOTHERP Clothing Management Platform</title>
@@ -34,7 +54,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 
     <!-- html2pdf for Direct Client-side PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -92,17 +112,17 @@
                                 <span class="text-slate-600">/</span>
                                 <span class="text-xs text-blue-400 font-bold font-mono" id="headerSaleNum">SAL-000001</span>
                             </div>
-                            <h1 class="text-2xl font-extrabold text-white mt-1 flex items-center space-x-3">
+                            <h1 class="text-2xl font-extrabold text-white mt-1 flex flex-wrap items-center gap-2.5">
                                 <span id="headerCustomerName">Royal Fashion Boutique</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border" id="headerStatusBadge">Confirmed</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border" id="headerInventoryBadge">Stock Deducted</span>
+                                <span class="badge-confirmed-blue" id="headerStatusBadge">Confirmed</span>
+                                <span class="badge-stock-green" id="headerInventoryBadge">Stock Deducted</span>
                             </h1>
-                            <div class="flex items-center space-x-2.5 mt-1 text-xs text-slate-400">
-                                <span>Invoice: <strong class="font-mono text-blue-300 font-bold" id="headerInvoiceNo">INV-000001</strong></span>
+                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1.5 text-xs text-slate-400">
+                                <span class="whitespace-nowrap">Invoice: <strong class="font-mono text-blue-300 font-bold" id="headerInvoiceNo">INV-000001</strong></span>
                                 <span>•</span>
-                                <span>Date: <strong class="font-mono text-slate-200" id="headerDate">2026-08-26</strong></span>
+                                <span class="whitespace-nowrap">Date: <strong class="font-mono text-slate-200" id="headerDate">2026-08-26</strong></span>
                                 <span>•</span>
-                                <span>Ref: <strong class="font-mono text-slate-300" id="headerRef">—</strong></span>
+                                <span class="whitespace-nowrap">Ref: <strong class="font-mono text-slate-300" id="headerRef">—</strong></span>
                             </div>
                         </div>
 
@@ -126,6 +146,16 @@
                             <button id="btnOpenPaymentModal" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center space-x-1.5">
                                 <i data-lucide="credit-card" class="w-3.5 h-3.5 text-emerald-400"></i>
                                 <span>Record Payment</span>
+                            </button>
+
+                            <button id="btnEditSale" type="button" class="px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-xs font-semibold transition flex items-center space-x-1.5">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>Edit Sale</span>
+                            </button>
+
+                            <button id="btnOpenLogisticsModal" type="button" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-semibold transition flex items-center space-x-1.5">
+                                <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                                <span>Courier / Transport</span>
                             </button>
 
                             <!-- EasyPrint Buttons -->
@@ -266,6 +296,82 @@
                                 </div>
                             </div>
 
+                            <!-- Billing Person & Company Details -->
+                            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                    <div class="flex items-center space-x-2 text-xs font-bold text-white">
+                                        <i data-lucide="building-2" class="w-4 h-4 text-indigo-400"></i>
+                                        <span>Billing Person &amp; Company Details</span>
+                                    </div>
+                                    <button type="button" id="btnEditBillingCard" class="px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-semibold transition flex items-center space-x-1">
+                                        <i data-lucide="edit-2" class="w-3 h-3"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Billing Company</span>
+                                        <span class="font-bold text-slate-200" id="ovCompanyName">CLOTHERP Apparel Industries Pvt. Ltd.</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Company GSTIN</span>
+                                        <span class="font-mono font-bold text-blue-300" id="ovCompanyGstin">24AABCC1234F1Z5</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Company Phone</span>
+                                        <span class="font-mono text-slate-300" id="ovCompanyPhone">+91 79 4899 2200</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Billing Person (Staff)</span>
+                                        <span class="font-bold text-emerald-300" id="ovBillingPerson">—</span>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <span class="text-slate-500 text-[11px] block">Company Address</span>
+                                        <span class="text-slate-400 text-[11px]" id="ovCompanyAddr">—</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Separate Courier & Transport Logistics Card -->
+                            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                    <div class="flex items-center space-x-2 text-xs font-bold text-white">
+                                        <i data-lucide="truck" class="w-4 h-4 text-emerald-400"></i>
+                                        <span>Courier &amp; Transport Logistics</span>
+                                    </div>
+                                    <button type="button" id="btnEditLogisticsCard" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition flex items-center space-x-1">
+                                        <i data-lucide="plus-circle" class="w-3 h-3"></i>
+                                        <span>Add / Edit</span>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs" id="ovLogisticsBody">
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Dispatch Mode</span>
+                                        <span class="font-bold text-blue-300" id="ovLogMode">Local Delivery</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block" id="ovLogCarrierLabel">Courier / Carrier Name</span>
+                                        <span class="font-bold text-slate-200" id="ovLogCarrier">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block" id="ovLogDocLabel">Docket / LR Number</span>
+                                        <span class="font-mono text-emerald-300 font-bold" id="ovLogDocNo">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block" id="ovLogExtraLabel">Vehicle / Dispatch Date</span>
+                                        <span class="font-mono text-slate-300" id="ovLogExtra">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Driver / Contact</span>
+                                        <span class="text-slate-300" id="ovLogDriver">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Freight / Courier Charges</span>
+                                        <span class="font-mono font-bold text-amber-300" id="ovLogCharges">₹0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 
@@ -334,6 +440,10 @@
                             </div>
 
                             <div class="flex items-center space-x-2">
+                                <button type="button" id="btnTabScanPayQr" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition flex items-center space-x-1.5" title="Generate UPI QR &amp; Auto-Add Payment">
+                                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                                    <span>Scan &amp; Pay QR</span>
+                                </button>
                                 <button type="button" id="btnTabEasyPrint" class="btn-primary px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow transition flex items-center space-x-1.5">
                                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                                     <span id="tabPrintBtnText">Print Invoice</span>
@@ -501,9 +611,31 @@
                     </div>
                 </div>
 
-                <div class="space-y-1">
-                    <label for="inputPayAmount" class="block text-slate-300 font-semibold">Payment Amount (₹) <span class="text-red-400">*</span></label>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label for="inputPayAmount" class="block text-slate-300 font-semibold">Payment Amount (₹) <span class="text-red-400">*</span></label>
+                        <div class="flex items-center space-x-1">
+                            <button type="button" id="btnPayFullBalance" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold transition">Full Balance</button>
+                            <button type="button" id="btnPayHalfBalance" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-semibold transition">50%</button>
+                        </div>
+                    </div>
                     <input type="number" id="inputPayAmount" min="1" step="0.01" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                </div>
+
+                <!-- Live UPI QR Scan & Pay Box -->
+                <div id="payQrSection" class="p-3 rounded-xl bg-white text-slate-900 border border-slate-300 flex items-center gap-3">
+                    <div id="payQrImageWrap" class="w-24 h-24 flex-shrink-0 bg-white border border-slate-200 rounded-lg p-1 flex items-center justify-center"></div>
+                    <div class="flex-1 space-y-1 text-[11px]">
+                        <div class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <span>Scan &amp; Pay via UPI</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">AUTO-AMOUNT</span>
+                        </div>
+                        <div class="text-slate-600">Amount encoded: <strong class="font-mono text-emerald-700" id="payQrAmountLabel">₹0.00</strong></div>
+                        <div class="text-[10px] text-slate-500 font-mono break-all">UPI: <span id="payQrUpiLabel">clotherp@hdfcbank</span></div>
+                        <button type="button" id="btnAutoAddQrPayment" class="mt-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition shadow">
+                            QR Paid — Auto-Add Amount
+                        </button>
+                    </div>
                 </div>
 
                 <div class="space-y-1">
@@ -535,16 +667,268 @@
         </div>
     </div>
 
+    <!-- MODAL: UNIFIED ALL-IN-ONE EDIT SALE (CUSTOMER, BILLING, COURIER/TRANSPORT & PRODUCTS) -->
+    <div id="editSaleModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-start justify-center p-4">
+        <div class="glass-card max-w-4xl w-full rounded-2xl border border-slate-700 shadow-2xl p-6 space-y-5 bg-slate-900 my-6">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">Edit Sale Order — Customer, Billing, Courier/Transport &amp; Products</h3>
+                        <p class="text-[11px] text-slate-400">All changes save instantly and recalculate GST &amp; Grand Total</p>
+                    </div>
+                </div>
+                <button type="button" id="btnCloseEditSaleModal" class="p-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="editSaleForm" class="space-y-5 text-xs" novalidate>
+                <!-- 1. Customer & Sale Dates -->
+                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">1. Customer &amp; Order Details</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Customer / Client Name *</label>
+                            <input type="text" id="editCustName" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Customer Mobile</label>
+                            <input type="text" id="editCustMobile" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Customer GSTIN</label>
+                            <input type="text" id="editCustGstin" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Sale Date</label>
+                            <input type="date" id="editSaleDate" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Expected Delivery</label>
+                            <input type="date" id="editSaleExpDate" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Reference #</label>
+                            <input type="text" id="editSaleRef" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-slate-300 font-semibold mb-1">Shipping Address</label>
+                            <input type="text" id="editShipAddr" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Company & Billing Person Details -->
+                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">2. Company &amp; Billing Person Details</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company Name</label>
+                            <input type="text" id="editCompName" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company GSTIN</label>
+                            <input type="text" id="editCompGstin" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company Phone</label>
+                            <input type="text" id="editCompPhone" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Billing Person Name</label>
+                            <input type="text" id="editBillingPerson" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Billing Person Role</label>
+                            <input type="text" id="editBillingRole" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company Address</label>
+                            <input type="text" id="editCompAddr" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Courier & Transport Logistics -->
+                <div id="editLogisticsSection" class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">3. Courier &amp; Transport Logistics</div>
+                        <select id="logModeSelect" class="px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-semibold">
+                            <option value="Courier">Courier (BlueDart / DTDC / Delhivery)</option>
+                            <option value="Transport">Transport / Roadlines (LR &amp; Vehicle)</option>
+                            <option value="Local Delivery">Local Delivery</option>
+                            <option value="Self Pickup">Self Pickup</option>
+                        </select>
+                    </div>
+
+                    <!-- Courier Fields -->
+                    <div id="courierFieldsGroup" class="p-3 rounded-xl bg-blue-950/20 border border-blue-800/40 grid grid-cols-1 sm:grid-cols-4 gap-3 hidden">
+                        <div>
+                            <label class="block text-blue-300 font-semibold mb-1">Courier Company</label>
+                            <input type="text" id="logCourierName" placeholder="e.g. BlueDart / DTDC" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-blue-300 font-semibold mb-1">Docket / AWB #</label>
+                            <input type="text" id="logDocketNo" placeholder="e.g. BD-9920144" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-blue-300 font-semibold mb-1">Dispatch Date</label>
+                            <input type="date" id="logCourierDate" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-blue-300 font-semibold mb-1">Courier Charges (₹)</label>
+                            <input type="number" min="0" step="0.01" id="logCourierCharges" value="0" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                    </div>
+
+                    <!-- Transport Fields -->
+                    <div id="transportFieldsGroup" class="p-3 rounded-xl bg-emerald-950/20 border border-emerald-800/40 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-emerald-300 font-semibold mb-1">Transport Name</label>
+                            <input type="text" id="logTransportName" placeholder="e.g. Shree Transport" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-emerald-300 font-semibold mb-1">LR Number</label>
+                            <input type="text" id="logLrNumber" placeholder="e.g. LR-123456" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-emerald-300 font-semibold mb-1">Vehicle Number</label>
+                            <input type="text" id="logVehicleNo" placeholder="e.g. GJ-05-BT-4421" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-emerald-300 font-semibold mb-1">Driver Name</label>
+                            <input type="text" id="logDriverName" placeholder="Driver name" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-emerald-300 font-semibold mb-1">Driver Mobile</label>
+                            <input type="text" id="logDriverMobile" placeholder="+91 98..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-emerald-300 font-semibold mb-1">Freight Charges (₹)</label>
+                            <input type="number" min="0" step="0.01" id="logFreightCharges" value="0" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Products & Line Items -->
+                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">4. Products &amp; Quantities</div>
+                        <button type="button" id="btnAddEditItemRow" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-semibold transition flex items-center space-x-1">
+                            <i data-lucide="plus" class="w-3 h-3"></i>
+                            <span>Add Product</span>
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900 text-slate-400 uppercase font-mono text-[10px]">
+                                <tr>
+                                    <th class="py-2 px-3">Product Name</th>
+                                    <th class="py-2 px-2">Variant (Color/Size)</th>
+                                    <th class="py-2 px-2 w-20 text-center">Qty</th>
+                                    <th class="py-2 px-2 w-28 text-right">Rate (₹)</th>
+                                    <th class="py-2 px-2 w-20 text-center">Disc %</th>
+                                    <th class="py-2 px-2 w-10"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="editSaleItemsTbody" class="divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. Payment Amount & UPI QR Details -->
+                <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">5. Payment Amount &amp; Invoice UPI QR</div>
+                        <button type="button" id="btnEditFullPaid" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition">
+                            Mark Full Grand Total Paid
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Paid / Payment Amount (₹)</label>
+                            <input type="number" min="0" step="0.01" id="editPaidAmount" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-emerald-300 font-mono font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Payment Mode</label>
+                            <select id="editPaymentMode" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                                <option value="UPI">UPI (Scan &amp; Pay)</option>
+                                <option value="NEFT / RTGS">NEFT / RTGS</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Cheque">Cheque</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Merchant UPI ID (for Invoice QR)</label>
+                            <input type="text" id="editUpiId" placeholder="e.g. clotherp@barodampay" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Bank Settlement Details (Shown on Invoice &amp; PDF)</div>
+                            <label class="flex items-center space-x-1.5 text-[11px] text-slate-300 cursor-pointer">
+                                <input type="checkbox" id="editSaveBankGlobal" checked class="rounded bg-slate-900 border-slate-700 text-blue-500 focus:ring-0">
+                                <span>Also update global default bank details</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-slate-300 font-semibold mb-1">Bank Name</label>
+                                <input type="text" id="editBankName" placeholder="e.g. Bank of Baroda" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-semibold mb-1">Account Holder Name</label>
+                                <input type="text" id="editBankAccountName" placeholder="Account holder name" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-semibold mb-1">Account Number</label>
+                                <input type="text" id="editBankAccountNumber" placeholder="Account number" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-semibold mb-1">IFSC Code</label>
+                                <input type="text" id="editBankIfsc" placeholder="e.g. BARB0ASARWA" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-slate-300 font-semibold mb-1">Branch Name &amp; Address</label>
+                                <input type="text" id="editBankBranch" placeholder="e.g. Asarwa, Ahmedabad" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Order Notes / Remarks</label>
+                    <textarea id="editSaleNotes" rows="2" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" id="btnCancelEditSale" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition">Cancel</button>
+                    <button type="submit" id="btnSaveEditSale" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-lg shadow-blue-600/25 transition flex items-center space-x-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Save Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Script Handling -->
     <script type="module">
         import { requireAuth } from './assets/js/utils/authGuard.js';
         import { authService } from './assets/js/services/authService.js';
-        import { salesService } from './assets/js/services/salesService.js';
+        import { salesService } from './assets/js/services/salesService.js?v=4.9';
         import { initSidebar } from './assets/js/components/sidebar.js';
-        import { initTopbar } from './assets/js/components/topbar.js';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
         import { PERMISSIONS } from './assets/js/config/permissions.js';
-        import { easyPrintService } from './assets/js/services/easyPrintService.js';
+        import { easyPrintService } from './assets/js/services/easyPrintService.js?v=5.3';
         import { openEasyPrint } from './assets/js/components/easyPrintModal.js';
+        import { generateQrSvg, buildUpiPaymentUri } from './assets/js/utils/qrCode.js';
+        import { companySettingsService } from './assets/js/services/companySettingsService.js';
 
         const user = requireAuth({ requiredPermission: PERMISSIONS.SALES_VIEW });
         if (!user) throw new Error('Auth required');
@@ -552,7 +936,7 @@
         let currentSale = null;
         let activeTabDocMode = 'INVOICE';
 
-        document.addEventListener('DOMContentLoaded', async () => {
+        async function initSaleDetailsPage() {
             initSidebar('sidebarMount', 'sales');
             initTopbar('topbarMount');
 
@@ -567,11 +951,20 @@
             }
 
             await loadSaleDetails(saleId);
+            window.__clotherpRefresh = () => loadSaleDetails(currentSale?.id || saleId);
             attachTabEvents();
             attachPaymentModalEvents();
             attachStatusModalEvents();
+            attachEditSaleModalEvents();
+            attachLogisticsModalEvents();
             attachEasyPrintEvents();
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initSaleDetailsPage);
+        } else {
+            initSaleDetailsPage();
+        }
 
         function attachEasyPrintEvents() {
             // Header Buttons
@@ -684,20 +1077,22 @@
 
             const badge = document.getElementById('headerStatusBadge');
             badge.textContent = currentSale.status;
-            badge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
-                currentSale.status === 'Delivered' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                currentSale.status === 'Confirmed' ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' :
-                currentSale.status === 'Dispatched' || currentSale.status === 'In Transit' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' :
-                currentSale.status === 'Processing' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
-                currentSale.status === 'Cancelled' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
-                'bg-slate-800 text-slate-300 border-slate-700'
-            }`;
+            badge.className = currentSale.status === 'Confirmed'
+                ? 'badge-confirmed-blue'
+                : currentSale.status === 'Delivered'
+                    ? 'badge-stock-green'
+                    : `px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${
+                        currentSale.status === 'Dispatched' || currentSale.status === 'In Transit' ? 'bg-blue-500/15 text-blue-300 border-blue-500/30' :
+                        currentSale.status === 'Processing' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' :
+                        currentSale.status === 'Cancelled' ? 'bg-red-500/15 text-red-300 border-red-500/30' :
+                        'bg-slate-800 text-slate-300 border-slate-700'
+                    }`;
 
             const invBadge = document.getElementById('headerInventoryBadge');
             invBadge.textContent = currentSale.inventoryDeducted ? 'Stock Deducted' : 'Stock Not Deducted';
-            invBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-mono border ${
-                currentSale.inventoryDeducted ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-slate-800 text-slate-400 border-slate-700'
-            }`;
+            invBadge.className = currentSale.inventoryDeducted
+                ? 'badge-stock-green'
+                : 'px-2.5 py-0.5 rounded-full text-[11px] font-mono border whitespace-nowrap bg-slate-800 text-slate-400 border-slate-700';
 
             // Confirm Button for Drafts
             const btnConfirm = document.getElementById('btnConfirmDraft');
@@ -717,11 +1112,11 @@
             }
 
             // Bind Cards
-            document.getElementById('cardGrandTotal').textContent = `₹${currentSale.grandTotal.toLocaleString('en-IN')}`;
-            document.getElementById('cardPaidAmount').textContent = `₹${currentSale.paidAmount.toLocaleString('en-IN')}`;
-            document.getElementById('cardPaymentStatus').textContent = `Status: ${currentSale.paymentStatus}`;
-            document.getElementById('cardBalanceDue').textContent = `₹${currentSale.balanceAmount.toLocaleString('en-IN')}`;
-            document.getElementById('cardTotalUnits').textContent = currentSale.totalQuantity;
+            document.getElementById('cardGrandTotal').textContent = `₹${(currentSale.grandTotal || 0).toLocaleString('en-IN')}`;
+            document.getElementById('cardPaidAmount').textContent = `₹${(currentSale.paidAmount || 0).toLocaleString('en-IN')}`;
+            document.getElementById('cardPaymentStatus').textContent = `Status: ${currentSale.paymentStatus || 'Unpaid'}`;
+            document.getElementById('cardBalanceDue').textContent = `₹${(currentSale.balanceAmount || 0).toLocaleString('en-IN')}`;
+            document.getElementById('cardTotalUnits').textContent = currentSale.totalQuantity || 0;
 
             // Tab 1: Overview
             document.getElementById('ovCustomerLink').textContent = currentSale.customerName;
@@ -732,7 +1127,8 @@
             const del = currentSale.delivery || {};
             document.getElementById('ovDeliveryMethod').textContent = del.method || 'Local Delivery';
             const sAddr = del.shippingAddress || {};
-            document.getElementById('ovShippingAddr').textContent = `${sAddr.addressLine1 || ''}, ${sAddr.city || ''} ${sAddr.state || ''} - ${sAddr.pincode || ''}`;
+            const formattedShipAddr = [sAddr.addressLine1, sAddr.addressLine2, sAddr.city, sAddr.state, sAddr.pincode].filter(Boolean).join(', ');
+            document.getElementById('ovShippingAddr').textContent = formattedShipAddr || '—';
             document.getElementById('ovNotes').textContent = currentSale.notes || 'No remarks recorded.';
 
             document.getElementById('ovGross').textContent = `₹${(currentSale.totalGross || 0).toLocaleString('en-IN')}`;
@@ -753,6 +1149,38 @@
                 document.getElementById('ovIGST').textContent = `₹${(currentSale.igstTotal || 0).toLocaleString('en-IN')}`;
             }
             document.getElementById('ovGrandTotal').textContent = `₹${(currentSale.grandTotal || 0).toLocaleString('en-IN')}`;
+
+            // Billing Company & Billing Person
+            const comp = currentSale.billingCompany || {};
+            const bp = currentSale.billingPerson || {};
+            document.getElementById('ovCompanyName').textContent = comp.companyName || 'CLOTHERP Apparel Industries Pvt. Ltd.';
+            document.getElementById('ovCompanyGstin').textContent = comp.companyGstin || '24AABCC1234F1Z5';
+            document.getElementById('ovCompanyPhone').textContent = comp.companyPhone || '+91 79 4899 2200';
+            document.getElementById('ovBillingPerson').textContent = `${bp.name || user.name} (${bp.role || user.role || 'Staff'})`;
+            document.getElementById('ovCompanyAddr').textContent = comp.companyAddress || 'Plot 104-108, GIDC Apparel Park, Khokhra, Ahmedabad, Gujarat - 380008';
+
+            // Courier & Transport Logistics
+            const mode = del.method || 'Local Delivery';
+            document.getElementById('ovLogMode').textContent = mode;
+            if (mode === 'Courier') {
+                document.getElementById('ovLogCarrierLabel').textContent = 'Courier Company';
+                document.getElementById('ovLogDocLabel').textContent = 'Docket / AWB #';
+                document.getElementById('ovLogExtraLabel').textContent = 'Dispatch Date';
+                document.getElementById('ovLogCarrier').textContent = del.courierName || 'Not Specified';
+                document.getElementById('ovLogDocNo').textContent = del.docketNumber || del.trackingReference || '—';
+                document.getElementById('ovLogExtra').textContent = del.courierDate || currentSale.saleDate || '—';
+                document.getElementById('ovLogDriver').textContent = `${del.contactPerson || '—'} (${del.contactMobile || '—'})`;
+                document.getElementById('ovLogCharges').textContent = `₹${(del.courierCharges || 0).toLocaleString('en-IN')}`;
+            } else {
+                document.getElementById('ovLogCarrierLabel').textContent = 'Transport Carrier';
+                document.getElementById('ovLogDocLabel').textContent = 'LR Number';
+                document.getElementById('ovLogExtraLabel').textContent = 'Vehicle Number';
+                document.getElementById('ovLogCarrier').textContent = del.transportName || (mode === 'Local Delivery' ? 'Local Delivery Van' : 'Not Specified');
+                document.getElementById('ovLogDocNo').textContent = del.lrNumber || del.trackingReference || '—';
+                document.getElementById('ovLogExtra').textContent = del.vehicleNumber || '—';
+                document.getElementById('ovLogDriver').textContent = del.driverName ? `${del.driverName} (${del.driverMobile || ''})` : `${del.contactPerson || '—'}`;
+                document.getElementById('ovLogCharges').textContent = `₹${(del.freightCharges || 0).toLocaleString('en-IN')}`;
+            }
 
             // Tab 2: Items Table
             document.getElementById('tabItemCount').textContent = currentSale.items.length;
@@ -932,10 +1360,36 @@
         }
 
         function attachPaymentModalEvents() {
-            const openModal = () => {
+            const renderPaymentQr = () => {
+                if (!currentSale) return;
+                const amt = parseFloat(document.getElementById('inputPayAmount').value) || 0;
+                const baseSettings = companySettingsService.getSettings();
+                const upiId = currentSale.upiId || currentSale.billingCompany?.upiId || baseSettings.bankDetails?.upiId || 'clotherp@hdfcbank';
+                const compName = currentSale.billingCompany?.companyName || baseSettings.companyName || 'CLOTHERP';
+                const invNo = currentSale.invoiceNumber || currentSale.saleNumber || 'INV';
+                const upiUri = buildUpiPaymentUri({
+                    upiId,
+                    payeeName: compName,
+                    amount: amt,
+                    invoiceNumber: invNo,
+                    note: `Payment for ${invNo}`
+                });
+                const qrWrap = document.getElementById('payQrImageWrap');
+                if (qrWrap) qrWrap.innerHTML = generateQrSvg(upiUri, 86);
+                const amtLabel = document.getElementById('payQrAmountLabel');
+                if (amtLabel) amtLabel.textContent = `₹${amt.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+                const upiLabel = document.getElementById('payQrUpiLabel');
+                if (upiLabel) upiLabel.textContent = upiId;
+            };
+
+            const openModal = (preferUpi = false) => {
                 document.getElementById('payModalGrandTotal').textContent = `₹${currentSale.grandTotal.toLocaleString('en-IN')}`;
                 document.getElementById('payModalBalance').textContent = `₹${currentSale.balanceAmount.toLocaleString('en-IN')}`;
-                document.getElementById('inputPayAmount').value = currentSale.balanceAmount;
+                document.getElementById('inputPayAmount').value = currentSale.balanceAmount > 0 ? currentSale.balanceAmount : currentSale.grandTotal;
+                if (preferUpi) {
+                    document.getElementById('selectPayMethod').value = 'UPI';
+                }
+                renderPaymentQr();
                 
                 const modal = document.getElementById('paymentModal');
                 const card = document.getElementById('paymentModalCard');
@@ -954,10 +1408,36 @@
                 setTimeout(() => modal.classList.add('hidden'), 200);
             };
 
-            document.getElementById('btnOpenPaymentModal').addEventListener('click', openModal);
-            document.getElementById('btnRecordPaymentTab').addEventListener('click', openModal);
+            document.getElementById('btnOpenPaymentModal').addEventListener('click', () => openModal(false));
+            document.getElementById('btnRecordPaymentTab').addEventListener('click', () => openModal(false));
+            document.getElementById('btnTabScanPayQr')?.addEventListener('click', () => openModal(true));
             document.getElementById('btnClosePayModal').addEventListener('click', closeModal);
             document.getElementById('btnCancelPayModal').addEventListener('click', closeModal);
+
+            document.getElementById('inputPayAmount')?.addEventListener('input', renderPaymentQr);
+            document.getElementById('btnPayFullBalance')?.addEventListener('click', () => {
+                if (!currentSale) return;
+                document.getElementById('inputPayAmount').value = currentSale.balanceAmount > 0 ? currentSale.balanceAmount : currentSale.grandTotal;
+                renderPaymentQr();
+            });
+            document.getElementById('btnPayHalfBalance')?.addEventListener('click', () => {
+                if (!currentSale) return;
+                const base = currentSale.balanceAmount > 0 ? currentSale.balanceAmount : currentSale.grandTotal;
+                document.getElementById('inputPayAmount').value = (base / 2).toFixed(2);
+                renderPaymentQr();
+            });
+            document.getElementById('btnAutoAddQrPayment')?.addEventListener('click', () => {
+                document.getElementById('selectPayMethod').value = 'UPI';
+                const refInput = document.getElementById('inputPayRef');
+                if (refInput && !refInput.value.trim()) {
+                    refInput.value = `UPI-QR-${Date.now().toString().slice(-6)}`;
+                }
+                const notesInput = document.getElementById('inputPayNotes');
+                if (notesInput && !notesInput.value.trim()) {
+                    notesInput.value = 'Paid via Invoice UPI QR Scan';
+                }
+                document.getElementById('recordPaymentForm')?.requestSubmit();
+            });
 
             document.getElementById('recordPaymentForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -1029,6 +1509,265 @@
                     showToast(res.message || 'Error updating order status.', 'error');
                 }
             });
+        }
+
+        function attachEditSaleModalEvents() {
+            const modal = document.getElementById('editSaleModal');
+            const modeSelect = document.getElementById('logModeSelect');
+            const courierGrp = document.getElementById('courierFieldsGroup');
+            const transportGrp = document.getElementById('transportFieldsGroup');
+            const itemsTbody = document.getElementById('editSaleItemsTbody');
+            let draftItems = [];
+
+            const toggleGroups = () => {
+                const mode = modeSelect.value;
+                courierGrp.classList.toggle('hidden', mode !== 'Courier');
+                transportGrp.classList.toggle('hidden', mode === 'Courier' || mode === 'Self Pickup');
+            };
+            modeSelect?.addEventListener('change', toggleGroups);
+
+            const renderDraftItems = () => {
+                itemsTbody.innerHTML = draftItems.map((it, idx) => `
+                    <tr>
+                        <td class="p-2"><input type="text" class="edit-it-name w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white" data-idx="${idx}" value="${(it.productName || '').replace(/"/g, '&quot;')}"></td>
+                        <td class="p-2"><input type="text" class="edit-it-var w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-300" data-idx="${idx}" value="${(it.variantName || '').replace(/"/g, '&quot;')}"></td>
+                        <td class="p-2"><input type="number" min="1" class="edit-it-qty w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-center" data-idx="${idx}" value="${it.quantity || 1}"></td>
+                        <td class="p-2"><input type="number" min="0" step="0.01" class="edit-it-rate w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-right" data-idx="${idx}" value="${it.sellingRate || 0}"></td>
+                        <td class="p-2"><input type="number" min="0" max="100" step="0.1" class="edit-it-disc w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-center" data-idx="${idx}" value="${it.discountVal || 0}"></td>
+                        <td class="p-2 text-center">
+                            <button type="button" class="btn-del-edit-it text-rose-400 hover:text-rose-300 p-1" data-idx="${idx}" title="Remove">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                itemsTbody.querySelectorAll('.edit-it-name').forEach(el => el.addEventListener('input', e => { draftItems[e.target.dataset.idx].productName = e.target.value; }));
+                itemsTbody.querySelectorAll('.edit-it-var').forEach(el => el.addEventListener('input', e => { draftItems[e.target.dataset.idx].variantName = e.target.value; }));
+                itemsTbody.querySelectorAll('.edit-it-qty').forEach(el => el.addEventListener('input', e => { draftItems[e.target.dataset.idx].quantity = parseInt(e.target.value, 10) || 1; }));
+                itemsTbody.querySelectorAll('.edit-it-rate').forEach(el => el.addEventListener('input', e => { draftItems[e.target.dataset.idx].sellingRate = parseFloat(e.target.value) || 0; }));
+                itemsTbody.querySelectorAll('.edit-it-disc').forEach(el => el.addEventListener('input', e => { draftItems[e.target.dataset.idx].discountVal = parseFloat(e.target.value) || 0; }));
+                itemsTbody.querySelectorAll('.btn-del-edit-it').forEach(el => el.addEventListener('click', e => {
+                    if (draftItems.length <= 1) {
+                        showToast('At least one product item is required.', 'error');
+                        return;
+                    }
+                    draftItems.splice(parseInt(e.currentTarget.dataset.idx, 10), 1);
+                    renderDraftItems();
+                }));
+                if (window.lucide) lucide.createIcons();
+            };
+
+            document.getElementById('btnAddEditItemRow')?.addEventListener('click', () => {
+                draftItems.push({
+                    productName: 'New Garment Item',
+                    variantName: 'Standard / Free',
+                    sku: `SKU-${Date.now().toString().slice(-4)}`,
+                    quantity: 1,
+                    sellingRate: 500,
+                    discountVal: 0,
+                    discountType: 'percent',
+                    gstRate: 5
+                });
+                renderDraftItems();
+            });
+
+            const openModal = (focusLogistics = false) => {
+                if (!currentSale) return;
+                const comp = currentSale.billingCompany || {};
+                const bp = currentSale.billingPerson || {};
+                const del = currentSale.delivery || {};
+                const sAddr = del.shippingAddress || {};
+
+                document.getElementById('editCustName').value = currentSale.customerName || '';
+                document.getElementById('editCustMobile').value = currentSale.customerMobile || '';
+                document.getElementById('editCustGstin').value = currentSale.customerGstin || '';
+                document.getElementById('editSaleDate').value = currentSale.saleDate || '';
+                document.getElementById('editSaleExpDate').value = currentSale.expectedDeliveryDate || '';
+                document.getElementById('editSaleRef').value = currentSale.referenceNumber || '';
+                document.getElementById('editShipAddr').value = [sAddr.addressLine1, sAddr.addressLine2, sAddr.city, sAddr.state, sAddr.pincode].filter(Boolean).join(', ');
+
+                document.getElementById('editCompName').value = comp.companyName || 'CLOTHERP Apparel Industries Pvt. Ltd.';
+                document.getElementById('editCompGstin').value = comp.companyGstin || '24AABCC1234F1Z5';
+                document.getElementById('editCompPhone').value = comp.companyPhone || '+91 79 4899 2200';
+                document.getElementById('editBillingPerson').value = bp.name || user.name || '';
+                document.getElementById('editBillingRole').value = bp.role || user.role || 'SalesStaff';
+                document.getElementById('editCompAddr').value = comp.companyAddress || 'Plot 104-108, GIDC Apparel Park, Khokhra, Ahmedabad, Gujarat - 380008';
+
+                modeSelect.value = del.method || 'Transport';
+                document.getElementById('logCourierName').value = del.courierName || '';
+                document.getElementById('logDocketNo').value = del.docketNumber || '';
+                document.getElementById('logCourierDate').value = del.courierDate || currentSale.saleDate || '';
+                document.getElementById('logCourierCharges').value = del.courierCharges || 0;
+                document.getElementById('logTransportName').value = del.transportName || '';
+                document.getElementById('logLrNumber').value = del.lrNumber || '';
+                document.getElementById('logVehicleNo').value = del.vehicleNumber || '';
+                document.getElementById('logFreightCharges').value = del.freightCharges || 0;
+                document.getElementById('logDriverName').value = del.driverName || '';
+                document.getElementById('logDriverMobile').value = del.driverMobile || '';
+                toggleGroups();
+
+                draftItems = (currentSale.items || []).map(i => ({ ...i }));
+                renderDraftItems();
+
+                const baseSettings = companySettingsService.getSettings();
+                const bank = (comp && comp.bankDetails) || baseSettings.bankDetails || {};
+                document.getElementById('editPaidAmount').value = currentSale.paidAmount !== undefined ? currentSale.paidAmount : 0;
+                document.getElementById('editPaymentMode').value = currentSale.paymentMode || 'UPI';
+                document.getElementById('editUpiId').value = currentSale.upiId || bank.upiId || comp.upiId || 'clotherp@barodampay';
+                document.getElementById('editBankName').value = bank.bankName || 'Bank of Baroda';
+                document.getElementById('editBankAccountName').value = bank.accountName || 'KANAIYABHAI PRAHLADBHAI KHATRI';
+                document.getElementById('editBankAccountNumber').value = bank.accountNumber || '03210100041908';
+                document.getElementById('editBankIfsc').value = bank.ifscCode || 'BARB0ASARWA';
+                document.getElementById('editBankBranch').value = bank.branch || 'Asarwa, Ahmedabad (Bethak, Asarwa Chakla, Gujarat)';
+
+                document.getElementById('editSaleNotes').value = currentSale.notes || '';
+                modal.classList.remove('hidden');
+
+                if (focusLogistics) {
+                    setTimeout(() => {
+                        document.getElementById('editLogisticsSection')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100);
+                }
+            };
+            const closeModal = () => modal.classList.add('hidden');
+
+            document.getElementById('btnEditSale')?.addEventListener('click', () => openModal(false));
+            document.getElementById('btnEditBillingCard')?.addEventListener('click', () => openModal(false));
+            document.getElementById('btnOpenLogisticsModal')?.addEventListener('click', () => openModal(true));
+            document.getElementById('btnEditLogisticsCard')?.addEventListener('click', () => openModal(true));
+            document.getElementById('btnCloseEditSaleModal')?.addEventListener('click', closeModal);
+            document.getElementById('btnCancelEditSale')?.addEventListener('click', closeModal);
+
+            document.getElementById('btnEditFullPaid')?.addEventListener('click', () => {
+                if (currentSale) {
+                    document.getElementById('editPaidAmount').value = currentSale.grandTotal || 0;
+                }
+            });
+
+            document.getElementById('editSaleForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const custName = document.getElementById('editCustName').value.trim();
+                if (!custName) {
+                    showToast('Customer Name is required.', 'error');
+                    return;
+                }
+
+                // Sync latest DOM values from product rows
+                itemsTbody.querySelectorAll('tr').forEach((tr, i) => {
+                    if (!draftItems[i]) return;
+                    const n = tr.querySelector('.edit-it-name')?.value?.trim();
+                    const v = tr.querySelector('.edit-it-var')?.value?.trim();
+                    const q = parseInt(tr.querySelector('.edit-it-qty')?.value, 10);
+                    const r = parseFloat(tr.querySelector('.edit-it-rate')?.value);
+                    const d = parseFloat(tr.querySelector('.edit-it-disc')?.value);
+                    if (n !== undefined) draftItems[i].productName = n || 'Garment Item';
+                    if (v !== undefined) draftItems[i].variantName = v;
+                    if (!isNaN(q) && q > 0) draftItems[i].quantity = q;
+                    if (!isNaN(r) && r >= 0) draftItems[i].sellingRate = r;
+                    if (!isNaN(d) && d >= 0) draftItems[i].discountVal = d;
+                });
+
+                const saveBtn = document.getElementById('btnSaveEditSale');
+                const origHtml = saveBtn ? saveBtn.innerHTML : '';
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.innerHTML = '<span>Saving...</span>';
+                }
+
+                try {
+                    const mode = modeSelect.value;
+                    const trackingRef = mode === 'Courier'
+                        ? (document.getElementById('logDocketNo').value.trim() || document.getElementById('logCourierName').value.trim())
+                        : (document.getElementById('logLrNumber').value.trim() || document.getElementById('logTransportName').value.trim());
+
+                    const res = await salesService.updateSaleDetails(currentSale.id, {
+                        customerName: custName,
+                        customerMobile: document.getElementById('editCustMobile').value.trim(),
+                        customerGstin: document.getElementById('editCustGstin').value.trim(),
+                        saleDate: document.getElementById('editSaleDate').value,
+                        expectedDeliveryDate: document.getElementById('editSaleExpDate').value,
+                        referenceNumber: document.getElementById('editSaleRef').value.trim(),
+                        notes: document.getElementById('editSaleNotes').value.trim(),
+                        billingCompany: {
+                            companyName: document.getElementById('editCompName').value.trim(),
+                            companyGstin: document.getElementById('editCompGstin').value.trim(),
+                            companyPhone: document.getElementById('editCompPhone').value.trim(),
+                            companyAddress: document.getElementById('editCompAddr').value.trim(),
+                            bankDetails: {
+                                bankName: document.getElementById('editBankName').value.trim(),
+                                accountName: document.getElementById('editBankAccountName').value.trim(),
+                                accountNumber: document.getElementById('editBankAccountNumber').value.trim(),
+                                ifscCode: document.getElementById('editBankIfsc').value.trim().toUpperCase(),
+                                branch: document.getElementById('editBankBranch').value.trim(),
+                                upiId: document.getElementById('editUpiId').value.trim()
+                            }
+                        },
+                        billingPerson: {
+                            name: document.getElementById('editBillingPerson').value.trim(),
+                            role: document.getElementById('editBillingRole').value.trim()
+                        },
+                        delivery: {
+                            method: mode,
+                            trackingReference: trackingRef,
+                            shippingAddress: {
+                                addressLine1: document.getElementById('editShipAddr').value.trim(),
+                                addressLine2: '',
+                                city: '',
+                                state: '',
+                                pincode: ''
+                            },
+                            courierName: document.getElementById('logCourierName').value.trim(),
+                            docketNumber: document.getElementById('logDocketNo').value.trim(),
+                            courierDate: document.getElementById('logCourierDate').value,
+                            courierCharges: parseFloat(document.getElementById('logCourierCharges').value) || 0,
+                            transportName: document.getElementById('logTransportName').value.trim(),
+                            lrNumber: document.getElementById('logLrNumber').value.trim(),
+                            vehicleNumber: document.getElementById('logVehicleNo').value.trim().toUpperCase(),
+                            freightCharges: parseFloat(document.getElementById('logFreightCharges').value) || 0,
+                            driverName: document.getElementById('logDriverName').value.trim(),
+                            driverMobile: document.getElementById('logDriverMobile').value.trim()
+                        },
+                        items: draftItems,
+                        paidAmount: parseFloat(document.getElementById('editPaidAmount').value) || 0,
+                        paymentMode: document.getElementById('editPaymentMode').value,
+                        upiId: document.getElementById('editUpiId').value.trim(),
+                        activityAction: `Saved full edit (Customer, Billing, ${mode}, Payment & Products) for ${currentSale.saleNumber}`
+                    }, user.name);
+
+                    if (res.success) {
+                        if (document.getElementById('editSaveBankGlobal')?.checked) {
+                            companySettingsService.updateSettings({
+                                bankDetails: {
+                                    bankName: document.getElementById('editBankName').value.trim(),
+                                    accountName: document.getElementById('editBankAccountName').value.trim(),
+                                    accountNumber: document.getElementById('editBankAccountNumber').value.trim(),
+                                    ifscCode: document.getElementById('editBankIfsc').value.trim().toUpperCase(),
+                                    branch: document.getElementById('editBankBranch').value.trim(),
+                                    upiId: document.getElementById('editUpiId').value.trim()
+                                }
+                            });
+                        }
+                        closeModal();
+                        showToast('All sale changes saved & updated!', 'success');
+                        await loadSaleDetails(currentSale.id);
+                    } else {
+                        showToast(res.message || 'Failed to save changes.', 'error');
+                    }
+                } catch (err) {
+                    console.error('Save changes error:', err);
+                    showToast('Error saving changes: ' + (err.message || 'Unknown error'), 'error');
+                } finally {
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.innerHTML = origHtml;
+                    }
+                }
+            });
+        }
+
+        function attachLogisticsModalEvents() {
+            // Handled inside unified attachEditSaleModalEvents()
         }
 
         function showToast(msg, type = 'info') {

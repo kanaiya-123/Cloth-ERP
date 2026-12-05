@@ -4,13 +4,31 @@ import { amountInWords, formatCurrency } from '../utils/numberToWords.js';
 import { productStore, STORAGE_KEYS } from './productStore.js';
 import { customerStore, CUSTOMER_STORAGE_KEYS } from './customerStore.js';
 import { branchStore, BRANCH_STORAGE_KEYS } from './branchStore.js';
+import { generateQrDataUri, buildUpiPaymentUri } from '../utils/qrCode.js';
 
 class EasyPrintService {
     /**
      * Enrich raw sale or estimate data with product master details (Category, Brand, HSN, etc.)
      */
     enrichDocumentData(doc, type = 'INVOICE') {
-        const company = companySettingsService.getSettings();
+        const baseCompany = companySettingsService.getSettings();
+        const bc = doc.billingCompany || {};
+        const bcBank = bc.bankDetails || {};
+        const baseBank = baseCompany.bankDetails || {};
+        const resolvedUpiId = doc.upiId || bcBank.upiId || bc.upiId || baseBank.upiId || 'clotherp@barodampay';
+        const company = {
+            ...baseCompany,
+            companyName: bc.companyName || baseCompany.companyName,
+            gstin: bc.companyGstin || baseCompany.gstin,
+            mobile: bc.companyPhone || baseCompany.mobile,
+            address: bc.companyAddress || baseCompany.address,
+            hasFullCompanyAddress: Boolean(bc.companyAddress && bc.companyAddress.trim()),
+            bankDetails: {
+                ...baseBank,
+                ...bcBank,
+                upiId: resolvedUpiId
+            }
+        };
         const branches = branchStore.get(BRANCH_STORAGE_KEYS.BRANCHES) || [];
         const defaultBranch = branches.find(b => b.isDefault) || branches[0] || {};
         
@@ -27,11 +45,15 @@ class EasyPrintService {
         let customerState = doc.customerState || (customer && customer.billingAddress && customer.billingAddress.state) || company.state;
         let customerStateCode = customerGstin ? customerGstin.slice(0, 2) : '';
 
-        if (customer && customer.billingAddress) {
+        const delAddr = doc.delivery && doc.delivery.shippingAddress
+            ? [doc.delivery.shippingAddress.addressLine1, doc.delivery.shippingAddress.addressLine2, doc.delivery.shippingAddress.city, doc.delivery.shippingAddress.state, doc.delivery.shippingAddress.pincode].filter(Boolean).join(', ')
+            : '';
+        if (delAddr) {
+            customerAddress = delAddr;
+        } else if (doc.customerAddress) {
+            customerAddress = doc.customerAddress;
+        } else if (customer && customer.billingAddress) {
             const addr = customer.billingAddress;
-            customerAddress = [addr.addressLine1, addr.addressLine2, addr.city, addr.state, addr.pincode].filter(Boolean).join(', ');
-        } else if (doc.delivery && doc.delivery.shippingAddress) {
-            const addr = doc.delivery.shippingAddress;
             customerAddress = [addr.addressLine1, addr.addressLine2, addr.city, addr.state, addr.pincode].filter(Boolean).join(', ');
         }
 
@@ -97,16 +119,24 @@ class EasyPrintService {
             ? (supplierState && company.state && supplierState.toLowerCase() !== company.state.toLowerCase())
             : isInterState;
 
-        // Totals calculation
-        const subTotal = enrichedItems.reduce((acc, it) => acc + (it.qty * it.rate), 0);
-        const totalDiscount = enrichedItems.reduce((acc, it) => acc + it.discountAmount, 0) + (Number(doc.overallDiscountAmount) || 0);
-        const taxableAmount = enrichedItems.reduce((acc, it) => acc + it.taxable, 0);
+        // Totals calculation (prefer persisted sale totals when available so Edit Sale updates match 1:1)
+        const subTotal = doc.totalGross !== undefined ? Number(doc.totalGross) : enrichedItems.reduce((acc, it) => acc + (it.qty * it.rate), 0);
+        const totalDiscount = (doc.totalItemDiscount !== undefined && doc.overallDiscountAmount !== undefined)
+            ? (Number(doc.totalItemDiscount) + Number(doc.overallDiscountAmount))
+            : (enrichedItems.reduce((acc, it) => acc + it.discountAmount, 0) + (Number(doc.overallDiscountAmount) || 0));
+        const taxableAmount = doc.finalTaxableAmount !== undefined
+            ? Number(doc.finalTaxableAmount)
+            : Math.max(0, enrichedItems.reduce((acc, it) => acc + it.taxable, 0) - (Number(doc.overallDiscountAmount) || 0));
 
         let cgst = 0;
         let sgst = 0;
         let igst = 0;
 
-        if (isPoInterState) {
+        if (doc.cgstTotal !== undefined || doc.sgstTotal !== undefined || doc.igstTotal !== undefined) {
+            cgst = Number(doc.cgstTotal) || 0;
+            sgst = Number(doc.sgstTotal) || 0;
+            igst = Number(doc.igstTotal) || 0;
+        } else if (isPoInterState) {
             igst = enrichedItems.reduce((acc, it) => acc + it.gstAmount, 0);
         } else {
             const halfTax = enrichedItems.reduce((acc, it) => acc + it.gstAmount, 0) / 2;
@@ -119,7 +149,7 @@ class EasyPrintService {
         const roundedGrandTotal = Math.round(rawGrandTotal);
         const roundOff = (roundedGrandTotal - rawGrandTotal);
 
-        const grandTotal = doc.grandTotal ? Number(doc.grandTotal) : roundedGrandTotal;
+        const grandTotal = doc.grandTotal !== undefined ? Number(doc.grandTotal) : roundedGrandTotal;
         const paidAmount = Number(doc.paidAmount !== undefined ? doc.paidAmount : (doc.paymentStatus === 'Paid' ? grandTotal : 0));
         const balanceAmount = Math.max(0, grandTotal - paidAmount);
 
@@ -136,12 +166,45 @@ class EasyPrintService {
         // Due date / Expected delivery: default 15 days ahead
         const dObj = new Date(date);
         dObj.setDate(dObj.getDate() + 15);
-        const dueDate = doc.dueDate || doc.expectedDeliveryDate || doc.validUntil || dObj.toISOString().split('T')[0];
+        const dueDate = doc.expectedDeliveryDate || doc.dueDate || doc.validUntil || dObj.toISOString().split('T')[0];
+
+        const invRefNo = doc.invoiceNumber || doc.saleNumber || 'INV-2026-0001';
+        const qrPayAmount = balanceAmount > 0 ? balanceAmount : grandTotal;
+        const upiUri = buildUpiPaymentUri({
+            upiId: company.bankDetails.upiId,
+            payeeName: company.companyName,
+            amount: qrPayAmount,
+            invoiceNumber: invRefNo,
+            note: `Payment for ${invRefNo}`
+        });
+        const qrDataUri = generateQrDataUri(upiUri, 96);
+
+        const bp = doc.billingPerson || {};
+        const billingPersonLabel = bp.name
+            ? `${bp.name}${bp.role ? ` (${bp.role})` : ''}`
+            : (doc.salesPerson || doc.createdBy || 'Staff Desk');
+
+        const del = doc.delivery || {};
+        const ship = doc.shipment || {};
+        const logMode = del.method || ship.mode || (ship.transportName || ship.lrNumber ? 'Transport' : 'Local Delivery');
+        const logCarrier = logMode === 'Courier'
+            ? (del.courierName || ship.courierName || '—')
+            : (del.transportName || ship.transportName || '—');
+        const logDocNo = logMode === 'Courier'
+            ? (del.docketNumber || ship.docketNumber || del.trackingReference || '—')
+            : (del.lrNumber || ship.lrNumber || del.trackingReference || '—');
+        const logVehicle = del.vehicleNumber || ship.vehicleNumber || '—';
+        const logDriver = del.driverName
+            ? `${del.driverName}${del.driverMobile ? ' (' + del.driverMobile + ')' : ''}`
+            : (ship.driverName ? `${ship.driverName}${ship.driverMobile ? ' (' + ship.driverMobile + ')' : ''}` : '—');
+        const logCharges = logMode === 'Courier'
+            ? (Number(del.courierCharges || ship.courierCharges) || 0)
+            : (Number(del.freightCharges || ship.freightCharges) || 0);
 
         return {
             company,
             branch: doc.branch || defaultBranch.name || 'Central Head Office',
-            salesPerson: doc.salesPerson || doc.createdBy || 'Staff Desk',
+            salesPerson: billingPersonLabel,
             financialYear,
             
             // Document numbers
@@ -156,13 +219,28 @@ class EasyPrintService {
             expectedDeliveryDate: doc.expectedDeliveryDate || dueDate,
             paymentMode: doc.paymentMode || doc.paymentMethod || 'NEFT / RTGS',
             paymentTerms: doc.paymentTerms || 'Net 30 Days after Quality Check approval',
-            transporter: (doc.shipment && doc.shipment.transportName) || doc.transporter || 'Navkar Roadlines Express',
-            lrNumber: (doc.shipment && doc.shipment.lrNumber) || doc.lrNumber || 'LR-GUJ-9921',
+            transporter: logCarrier,
+            lrNumber: logDocNo,
+            logistics: {
+                mode: logMode,
+                carrierName: logCarrier,
+                docNumber: logDocNo,
+                dispatchDate: del.courierDate || ship.courierDate || '',
+                vehicleNumber: logVehicle,
+                driverInfo: logDriver,
+                charges: logCharges
+            },
             deliveryAddress: doc.deliveryAddress || `${company.companyName} Central Store & Depot, ${company.address}, ${company.city}, ${company.state} - ${company.pincode}`,
-            notes: doc.notes || '1. Materials must strictly adhere to approved shade cards and shrinkage specs. 2. Quality Check will be conducted within 24 hours of delivery.',
+            notes: doc.notes !== undefined ? doc.notes : '',
             paymentStatus,
             paidAmount,
             balanceAmount,
+            qrPayment: {
+                upiId: company.bankDetails.upiId,
+                amount: qrPayAmount,
+                upiUri,
+                qrDataUri
+            },
 
             // Customer (for sales)
             customer: {
@@ -233,7 +311,7 @@ class EasyPrintService {
             </div>
             <div class="header-right">
                 <h1 class="company-name">${c.companyName}</h1>
-                <div class="company-info-line">${c.address}, ${c.city}, ${c.state} - ${c.pincode}</div>
+                <div class="company-info-line">${c.hasFullCompanyAddress ? c.address : `${c.address}, ${c.city}, ${c.state} - ${c.pincode}`}</div>
                 <div class="company-info-line"><strong>Mobile:</strong> ${c.mobile} &nbsp;|&nbsp; <strong>Email:</strong> ${c.email}</div>
                 <div class="company-info-line"><strong>Website:</strong> ${c.website}</div>
                 <div class="company-info-line gstin-badge">
@@ -277,9 +355,15 @@ class EasyPrintService {
                         <td class="kv-val font-bold">${d.date}</td>
                     </tr>
                     <tr>
-                        <td class="kv-key">Due Date:</td>
+                        <td class="kv-key">Due / Delivery:</td>
                         <td class="kv-val">${d.dueDate}</td>
                     </tr>
+                    ${d.referenceNumber && d.referenceNumber !== '—' ? `
+                    <tr>
+                        <td class="kv-key">Reference #:</td>
+                        <td class="kv-val font-mono font-bold">${d.referenceNumber}</td>
+                    </tr>
+                    ` : ''}
                     <tr>
                         <td class="kv-key">Financial Year:</td>
                         <td class="kv-val font-bold">${d.financialYear}</td>
@@ -299,6 +383,17 @@ class EasyPrintService {
                 </table>
             </div>
         </section>
+
+        <!-- COURIER / TRANSPORT & LOGISTICS STRIP -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 12px; margin-bottom: 10px; background: #f8fafc; font-size: 9.5px; display: flex; flex-wrap: wrap; gap: 14px; color: #0f172a;">
+            <span><strong>Dispatch Mode:</strong> ${d.logistics.mode}</span>
+            <span><strong>${d.logistics.mode === 'Courier' ? 'Courier Company' : 'Transport Carrier'}:</strong> ${d.logistics.carrierName}</span>
+            <span><strong>${d.logistics.mode === 'Courier' ? 'Docket / AWB No.' : 'LR No.'}:</strong> ${d.logistics.docNumber}</span>
+            ${d.logistics.mode === 'Courier' && d.logistics.dispatchDate ? `<span><strong>Dispatch Date:</strong> ${d.logistics.dispatchDate}</span>` : ''}
+            ${d.logistics.vehicleNumber !== '—' ? `<span><strong>Vehicle No.:</strong> ${d.logistics.vehicleNumber}</span>` : ''}
+            ${d.logistics.driverInfo !== '—' ? `<span><strong>Driver:</strong> ${d.logistics.driverInfo}</span>` : ''}
+            ${d.logistics.charges > 0 ? `<span><strong>Freight/Courier Charges:</strong> ₹${d.logistics.charges.toFixed(2)}</span>` : ''}
+        </div>
 
         <!-- PRODUCT TABLE -->
         <table class="product-table">
@@ -351,17 +446,32 @@ class EasyPrintService {
                     <div class="words-text">${d.amountInWords}</div>
                 </div>
 
-                <div class="bank-details-box">
-                    <div class="bank-title">Bank & UPI Settlement Details</div>
-                    <div class="bank-grid">
-                        <div><strong>Bank Name:</strong> ${c.bankDetails.bankName}</div>
-                        <div><strong>A/C Name:</strong> ${c.bankDetails.accountName}</div>
-                        <div><strong>A/C No.:</strong> <span class="font-mono font-bold">${c.bankDetails.accountNumber}</span></div>
-                        <div><strong>IFSC Code:</strong> <span class="font-mono font-bold">${c.bankDetails.ifscCode}</span></div>
-                        <div><strong>Branch:</strong> ${c.bankDetails.branch}</div>
-                        <div><strong>UPI ID:</strong> <span class="font-mono">${c.bankDetails.upiId}</span></div>
+                <div style="display: flex; gap: 8px; align-items: stretch;">
+                    <div class="bank-details-box" style="flex: 1;">
+                        <div class="bank-title">Bank & UPI Settlement Details</div>
+                        <div class="bank-grid">
+                            <div><strong>Bank Name:</strong> ${c.bankDetails.bankName}</div>
+                            <div><strong>A/C Name:</strong> ${c.bankDetails.accountName}</div>
+                            <div><strong>A/C No.:</strong> <span class="font-mono font-bold">${c.bankDetails.accountNumber}</span></div>
+                            <div><strong>IFSC Code:</strong> <span class="font-mono font-bold">${c.bankDetails.ifscCode}</span></div>
+                            <div><strong>Branch:</strong> ${c.bankDetails.branch}</div>
+                            <div><strong>UPI ID:</strong> <span class="font-mono">${c.bankDetails.upiId}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="upi-qr-box" style="width: 112px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px; background: #ffffff; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                        <div style="font-size: 7.5px; font-weight: 800; text-transform: uppercase; color: #0f172a; margin-bottom: 2px;">Scan &amp; Pay (UPI)</div>
+                        <img src="${d.qrPayment.qrDataUri}" alt="UPI QR Code" style="width: 78px; height: 78px; display: block; border: 1px solid #e2e8f0; border-radius: 3px;" />
+                        <div style="font-size: 8px; font-weight: 800; color: #15803d; margin-top: 2px; font-family: 'JetBrains Mono', monospace;">₹ ${d.qrPayment.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+                        <div style="font-size: 6.5px; color: #475569; word-break: break-all;">${d.qrPayment.upiId}</div>
                     </div>
                 </div>
+
+                ${d.notes && d.notes.trim() ? `
+                    <div style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; background: #f8fafc; font-size: 8.5px; color: #0f172a;">
+                        <strong>Order Notes:</strong> ${d.notes}
+                    </div>
+                ` : ''}
 
                 <div class="payment-status-strip">
                     <span class="status-badge status-${d.paymentStatus.toLowerCase().replace(/\s+/g, '-')}">
@@ -485,7 +595,7 @@ class EasyPrintService {
             </div>
             <div class="header-right">
                 <h1 class="company-name">${c.companyName}</h1>
-                <div class="company-info-line">${c.address}, ${c.city}, ${c.state} - ${c.pincode}</div>
+                <div class="company-info-line">${c.hasFullCompanyAddress ? c.address : `${c.address}, ${c.city}, ${c.state} - ${c.pincode}`}</div>
                 <div class="company-info-line"><strong>Mobile:</strong> ${c.mobile} &nbsp;|&nbsp; <strong>Email:</strong> ${c.email}</div>
                 <div class="company-info-line"><strong>Website:</strong> ${c.website}</div>
                 <div class="company-info-line gstin-badge">
@@ -545,6 +655,17 @@ class EasyPrintService {
             </div>
         </section>
 
+        <!-- COURIER / TRANSPORT & LOGISTICS STRIP -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 12px; margin-bottom: 10px; background: #f8fafc; font-size: 9.5px; display: flex; flex-wrap: wrap; gap: 14px; color: #0f172a;">
+            <span><strong>Dispatch Mode:</strong> ${d.logistics.mode}</span>
+            <span><strong>${d.logistics.mode === 'Courier' ? 'Courier Company' : 'Transport Carrier'}:</strong> ${d.logistics.carrierName}</span>
+            <span><strong>${d.logistics.mode === 'Courier' ? 'Docket / AWB No.' : 'LR No.'}:</strong> ${d.logistics.docNumber}</span>
+            ${d.logistics.mode === 'Courier' && d.logistics.dispatchDate ? `<span><strong>Dispatch Date:</strong> ${d.logistics.dispatchDate}</span>` : ''}
+            ${d.logistics.vehicleNumber !== '—' ? `<span><strong>Vehicle No.:</strong> ${d.logistics.vehicleNumber}</span>` : ''}
+            ${d.logistics.driverInfo !== '—' ? `<span><strong>Driver:</strong> ${d.logistics.driverInfo}</span>` : ''}
+            ${d.logistics.charges > 0 ? `<span><strong>Freight/Courier Charges:</strong> ₹${d.logistics.charges.toFixed(2)}</span>` : ''}
+        </div>
+
         <!-- ESTIMATE PRODUCT TABLE -->
         <table class="product-table">
             <thead>
@@ -594,6 +715,33 @@ class EasyPrintService {
                     <span class="label">Amount in Words:</span>
                     <div class="words-text">${d.amountInWords}</div>
                 </div>
+
+                <div style="display: flex; gap: 8px; align-items: stretch;">
+                    <div class="bank-details-box" style="flex: 1;">
+                        <div class="bank-title">Bank & UPI Settlement Details</div>
+                        <div class="bank-grid">
+                            <div><strong>Bank Name:</strong> ${c.bankDetails.bankName}</div>
+                            <div><strong>A/C Name:</strong> ${c.bankDetails.accountName}</div>
+                            <div><strong>A/C No.:</strong> <span class="font-mono font-bold">${c.bankDetails.accountNumber}</span></div>
+                            <div><strong>IFSC Code:</strong> <span class="font-mono font-bold">${c.bankDetails.ifscCode}</span></div>
+                            <div><strong>Branch:</strong> ${c.bankDetails.branch}</div>
+                            <div><strong>UPI ID:</strong> <span class="font-mono">${c.bankDetails.upiId}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="upi-qr-box" style="width: 112px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px; background: #ffffff; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                        <div style="font-size: 7.5px; font-weight: 800; text-transform: uppercase; color: #0f172a; margin-bottom: 2px;">Scan &amp; Pay (UPI)</div>
+                        <img src="${d.qrPayment.qrDataUri}" alt="UPI QR Code" style="width: 78px; height: 78px; display: block; border: 1px solid #e2e8f0; border-radius: 3px;" />
+                        <div style="font-size: 8px; font-weight: 800; color: #15803d; margin-top: 2px; font-family: 'JetBrains Mono', monospace;">₹ ${d.qrPayment.amount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+                        <div style="font-size: 6.5px; color: #475569; word-break: break-all;">${d.qrPayment.upiId}</div>
+                    </div>
+                </div>
+
+                ${d.notes && d.notes.trim() ? `
+                    <div style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; background: #f8fafc; font-size: 8.5px; color: #0f172a;">
+                        <strong>Notes:</strong> ${d.notes}
+                    </div>
+                ` : ''}
 
                 <div class="estimate-validity-notice">
                     <strong>Notice:</strong> This quotation is generated electronically and reflects present prevailing inventory prices. Final invoice and taxes apply as per billing date.
@@ -728,7 +876,7 @@ class EasyPrintService {
             </div>
             <div class="header-right">
                 <h1 class="company-name">${c.companyName}</h1>
-                <div class="company-info-line">${c.address}, ${c.city}, ${c.state} - ${c.pincode}</div>
+                <div class="company-info-line">${c.hasFullCompanyAddress ? c.address : `${c.address}, ${c.city}, ${c.state} - ${c.pincode}`}</div>
                 <div class="company-info-line"><strong>Mobile:</strong> ${c.mobile} &nbsp;|&nbsp; <strong>Email:</strong> ${c.email}</div>
                 <div class="company-info-line"><strong>Website:</strong> ${c.website}</div>
                 <div class="company-info-line gstin-badge">
@@ -1427,26 +1575,27 @@ class EasyPrintService {
             document.body.appendChild(iframe);
         }
 
-        const doc = iframe.contentWindow.document;
-        doc.open();
-        doc.write(html);
-        doc.close();
-
-        iframe.onload = () => {
-            setTimeout(() => {
-                iframe.contentWindow.focus();
-                iframe.contentWindow.print();
-            }, 250);
-        };
-        // Fallback for immediate print if already loaded
-        setTimeout(() => {
+        let printed = false;
+        const triggerPrint = () => {
+            if (printed) return;
+            printed = true;
             try {
                 iframe.contentWindow.focus();
                 iframe.contentWindow.print();
             } catch (e) {
                 console.error('Print trigger error:', e);
             }
-        }, 500);
+        };
+
+        iframe.onload = () => setTimeout(triggerPrint, 200);
+
+        const doc = iframe.contentWindow.document;
+        doc.open();
+        doc.write(html);
+        doc.close();
+
+        // Fallback for immediate print if onload did not fire
+        setTimeout(triggerPrint, 450);
     }
 
     /**
@@ -1476,12 +1625,16 @@ class EasyPrintService {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = html;
             const element = tempDiv.querySelector('.easyprint-page') || tempDiv;
+            const styleTag = tempDiv.querySelector('style');
+            if (styleTag && element !== tempDiv) {
+                element.insertBefore(styleTag.cloneNode(true), element.firstChild);
+            }
             
             const opt = {
                 margin: 6,
                 filename: fileName,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
+                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 

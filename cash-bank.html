@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cash & Bank Accounts — CLOTHERP</title>
@@ -34,7 +53,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 </head>
 <body class="bg-[#090D16] text-slate-100 antialiased selection:bg-blue-600 selection:text-white bg-grid-pattern overflow-x-hidden min-h-screen">
 
@@ -173,7 +192,7 @@
         import { requireAuth } from './assets/js/utils/authGuard.js';
         import { accountingService } from './assets/js/services/accountingService.js';
         import { initSidebar } from './assets/js/components/sidebar.js';
-        import { initTopbar } from './assets/js/components/topbar.js';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
         import { PERMISSIONS } from './assets/js/config/permissions.js';
 
         const user = requireAuth({ requiredPermission: PERMISSIONS.CASHBANK_VIEW });

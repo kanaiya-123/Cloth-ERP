@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ClothERP")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f83dc9dd703fbe10947a541526b49063490f65d0")]
 [assembly: System.Reflection.AssemblyProductAttribute("ClothERP")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ClothERP")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Management & Reports — CLOTHERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="./assets/css/style.css?v=4.0">
+    <script src="./assets/js/utils/theme.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased min-h-screen flex">
+    <div id="sidebarContainer"></div>
+    <div class="flex-1 flex flex-col min-w-0 lg:ml-64">
+        <div id="topbarContainer"></div>
+        <main class="flex-1 p-4 sm:p-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <div class="text-xs font-mono text-blue-400 uppercase tracking-wider">SQL Server Central Ledger</div>
+                    <h1 class="text-2xl font-bold text-white mt-0.5">Payment Management &amp; Reports</h1>
+                    <p class="text-xs text-slate-400 mt-1">Cash, Cashfree &amp; AuraPay UPI QR transactions persisted in Microsoft SQL Server.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="./pay-invoice.html" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow flex items-center space-x-1.5">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i><span>New Invoice Payment</span>
+                    </a>
+                    <button type="button" id="btnRefreshPayments" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center space-x-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SQL Server Collection KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 font-semibold">Cash Collections</div>
+                    <div id="kpiCash" class="text-xl font-extrabold text-emerald-400 mt-1 font-mono">₹0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 font-semibold">Cashfree Collections</div>
+                    <div id="kpiCashfree" class="text-xl font-extrabold text-indigo-400 mt-1 font-mono">₹0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 font-semibold">AuraPay UPI</div>
+                    <div id="kpiUpi" class="text-xl font-extrabold text-blue-400 mt-1 font-mono">₹0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 font-semibold">Successful / Paid</div>
+                    <div id="kpiPaidCount" class="text-xl font-extrabold text-white mt-1 font-mono">0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 font-semibold">Pending / Failed</div>
+                    <div id="kpiPendFail" class="text-xl font-extrabold text-amber-400 mt-1 font-mono">0 / 0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 font-semibold">Total Refunded</div>
+                    <div id="kpiRefunded" class="text-xl font-extrabold text-rose-400 mt-1 font-mono">₹0</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
+                <input type="text" id="fltSearch" placeholder="Search Invoice #, OrderId, UTR, Customer..." class="lg:col-span-2 px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                <select id="fltProvider" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                    <option value="">All Providers</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Cashfree">Cashfree</option>
+                    <option value="AuraPay">AuraPay (UPI QR)</option>
+                </select>
+                <select id="fltStatus" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                    <option value="">All Statuses</option>
+                    <option value="Paid">Successful (Paid)</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Refunded">Refunded</option>
+                </select>
+                <select id="fltDate" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                    <option value="">All Dates</option>
+                    <option value="today">Today</option>
+                    <option value="month">This Month</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+                <button type="button" id="btnApplyFilters" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">Apply Filters</button>
+                <div id="customRangeWrap" class="hidden lg:col-span-6 flex flex-wrap items-center gap-3 pt-1">
+                    <label class="text-slate-400">From: <input type="date" id="fltFrom" class="ml-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white"></label>
+                    <label class="text-slate-400">To: <input type="date" id="fltTo" class="ml-1 px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-white"></label>
+                </div>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950/80 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="px-4 py-3">Invoice</th>
+                                <th class="px-4 py-3">Customer</th>
+                                <th class="px-4 py-3">Provider / Method</th>
+                                <th class="px-4 py-3">Order / Txn ID</th>
+                                <th class="px-4 py-3">UTR</th>
+                                <th class="px-4 py-3 text-right">Amount</th>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3">Refund</th>
+                                <th class="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="txTbody" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SQL Server Daily & Invoice Summary -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <h2 class="text-sm font-bold text-white mb-3">Daily Collection Summary (SQL Server)</h2>
+                    <div id="dailySummaryList" class="space-y-2 text-xs text-slate-300"></div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <h2 class="text-sm font-bold text-white mb-3">Monthly Collection Summary (SQL Server)</h2>
+                    <div id="monthlySummaryList" class="space-y-2 text-xs text-slate-300"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Audit / Verify / Refund Modal -->
+    <div id="txActionModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-4 text-xs max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="modalTitle" class="text-base font-bold text-white">Transaction Details &amp; Audit Trail</h3>
+                <button type="button" id="btnCloseTxModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="modalMeta" class="grid grid-cols-2 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800"></div>
+            <div id="verifyBox" class="hidden bg-emerald-950/30 border border-emerald-700/40 rounded-xl p-3 space-y-2">
+                <div class="font-bold text-emerald-300">Server-Side Settlement Verification (Admin / Manager)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="verUtr" placeholder="Bank Credit UTR (6-22 chars)" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono">
+                    <input type="number" step="0.01" id="verAmt" placeholder="Verified Amount" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" id="btnConfirmVerify" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Verify &amp; Mark Paid</button>
+                    <button type="button" id="btnMarkFailed" class="px-4 py-2 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white font-bold">Mark Failed</button>
+                </div>
+            </div>
+            <div id="refundBox" class="hidden bg-amber-950/30 border border-amber-700/40 rounded-xl p-3 space-y-2">
+                <div class="font-bold text-amber-300">Initiate Refund</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="number" step="0.01" id="refAmt" placeholder="Refund Amount" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white font-mono">
+                    <input type="text" id="refReason" placeholder="Refund Reason" class="px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white">
+                </div>
+                <label class="flex items-center space-x-2 text-slate-300">
+                    <input type="checkbox" id="refConfirmed" class="rounded bg-slate-950 border-slate-700">
+                    <span>Provider confirmed refund settled (leave unchecked if pending gateway confirmation)</span>
+                </label>
+                <button type="button" id="btnSubmitRefund" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">Record Refund</button>
+            </div>
+            <div>
+                <div class="font-bold text-slate-300 mb-2">SQL Server Payment Audit Logs</div>
+                <div id="modalLogs" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { checkAuth } from './assets/js/utils/authGuard.js';
+        import { renderSidebar } from './assets/js/components/sidebar.js?v=4.0';
+        import { renderTopbar } from './assets/js/components/topbar.js?v=4.0';
+        import { paymentGatewayService } from './assets/js/services/paymentGatewayService.js';
+
+        const user = checkAuth();
+        if (user) {
+            renderSidebar('payments');
+            renderTopbar('Payment Management & Reports', 'Central SQL Server Payment Ledger');
+            lucide.createIcons();
+            initPage();
+        }
+
+        let activeTx = null;
+
+        async function initPage() {
+            document.getElementById('fltDate').addEventListener('change', (e) => {
+                document.getElementById('customRangeWrap').classList.toggle('hidden', e.target.value !== 'custom');
+            });
+            document.getElementById('btnApplyFilters').addEventListener('click', loadAll);
+            document.getElementById('btnRefreshPayments').addEventListener('click', loadAll);
+            document.getElementById('btnCloseTxModal').addEventListener('click', () => document.getElementById('txActionModal').classList.add('hidden'));
+            document.getElementById('btnConfirmVerify').addEventListener('click', handleVerify);
+            document.getElementById('btnMarkFailed').addEventListener('click', handleFail);
+            document.getElementById('btnSubmitRefund').addEventListener('click', handleRefund);
+            await loadAll();
+        }
+
+        async function loadAll() {
+            const dateFilter = document.getElementById('fltDate').value;
+            const params = {
+                search: document.getElementById('fltSearch').value.trim(),
+                provider: document.getElementById('fltProvider').value,
+                status: document.getElementById('fltStatus').value,
+                dateFilter: dateFilter === 'custom' ? '' : dateFilter,
+                fromDate: dateFilter === 'custom' ? document.getElementById('fltFrom').value : '',
+                toDate: dateFilter === 'custom' ? document.getElementById('fltTo').value : '',
+                pageSize: 50
+            };
+
+            const [txRes, repRes] = await Promise.all([
+                paymentGatewayService.getTransactions(params),
+                paymentGatewayService.getReports(params.fromDate, params.toDate)
+            ]);
+
+            if (repRes && repRes.success && repRes.data) {
+                const r = repRes.data;
+                document.getElementById('kpiCash').textContent = `₹${Number(r.totalCashCollections).toLocaleString('en-IN')}`;
+                document.getElementById('kpiCashfree').textContent = `₹${Number(r.totalCashfreeCollections).toLocaleString('en-IN')}`;
+                document.getElementById('kpiUpi').textContent = `₹${Number(r.totalUpiCollections).toLocaleString('en-IN')}`;
+                document.getElementById('kpiPaidCount').textContent = r.successfulCount;
+                document.getElementById('kpiPendFail').textContent = `${r.pendingCount} / ${r.failedCount}`;
+                document.getElementById('kpiRefunded').textContent = `₹${Number(r.totalRefundedAmount).toLocaleString('en-IN')}`;
+
+                document.getElementById('dailySummaryList').innerHTML = (r.dailySummary || []).length
+                    ? r.dailySummary.map(d => `<div class="flex justify-between border-b border-slate-800 pb-1"><span>${d.date} (${d.count} txns)</span><span class="font-mono font-bold text-emerald-400">₹${Number(d.totalAmount).toLocaleString('en-IN')}</span></div>`).join('')
+                    : '<div class="text-slate-500">No settled payments in SQL Server yet.</div>';
+
+                document.getElementById('monthlySummaryList').innerHTML = (r.monthlySummary || []).length
+                    ? r.monthlySummary.map(m => `<div class="flex justify-between border-b border-slate-800 pb-1"><span>${m.month} (${m.count} txns)</span><span class="font-mono font-bold text-blue-400">₹${Number(m.totalAmount).toLocaleString('en-IN')}</span></div>`).join('')
+                    : '<div class="text-slate-500">No monthly summaries yet.</div>';
+            }
+
+            const tbody = document.getElementById('txTbody');
+            const items = (txRes && txRes.items) || [];
+            if (!items.length) {
+                tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">No payment transactions found in SQL Server.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = items.map(tx => {
+                const stBadge = tx.paymentStatus === 'Paid' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : tx.paymentStatus === 'Pending' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                    : tx.paymentStatus === 'Refunded' ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                    : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+                return `<tr class="hover:bg-slate-800/40">
+                    <td class="px-4 py-3 font-mono font-bold text-blue-300">${tx.invoiceNumber}</td>
+                    <td class="px-4 py-3">${tx.customerName}</td>
+                    <td class="px-4 py-3"><span class="font-semibold">${tx.paymentProvider}</span> <span class="text-slate-400">(${tx.paymentMethod})</span></td>
+                    <td class="px-4 py-3 font-mono text-[11px]">${tx.orderId}<div class="text-slate-500">${tx.transactionReference}</div></td>
+                    <td class="px-4 py-3 font-mono">${tx.utr || '—'}</td>
+                    <td class="px-4 py-3 text-right font-mono font-bold">₹${Number(tx.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+                    <td class="px-4 py-3 text-slate-400">${new Date(tx.paymentDate).toLocaleDateString('en-IN')}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${stBadge}">${tx.paymentStatus}</span></td>
+                    <td class="px-4 py-3 text-[11px] text-slate-300">${tx.refundStatus}</td>
+                    <td class="px-4 py-3 text-right space-x-1">
+                        <button type="button" data-action="inspect" data-id="${tx.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">Manage</button>
+                        <button type="button" data-action="receipt" data-id="${tx.id}" class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white font-semibold">Receipt</button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            tbody.querySelectorAll('button[data-action]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.dataset.id);
+                    const tx = items.find(x => x.id === id);
+                    if (!tx) return;
+                    if (btn.dataset.action === 'receipt') paymentGatewayService.printReceipt(tx);
+                    else openTxModal(tx);
+                });
+            });
+        }
+
+        function openTxModal(tx) {
+            activeTx = tx;
+            document.getElementById('modalMeta').innerHTML = `
+                <div><span class="text-slate-400">Invoice:</span> <b>${tx.invoiceNumber}</b></div>
+                <div><span class="text-slate-400">Customer:</span> <b>${tx.customerName}</b></div>
+                <div><span class="text-slate-400">Order ID:</span> <span class="font-mono">${tx.orderId}</span></div>
+                <div><span class="text-slate-400">Amount:</span> <b class="font-mono">₹${Number(tx.amount).toFixed(2)}</b></div>
+                <div><span class="text-slate-400">Provider:</span> ${tx.paymentProvider} (${tx.paymentMethod})</div>
+                <div><span class="text-slate-400">UTR:</span> <span class="font-mono">${tx.utr || '—'}</span></div>
+            `;
+            const isMgr = user.role === 'Admin' || user.role === 'Manager';
+            document.getElementById('verifyBox').classList.toggle('hidden', !(isMgr && tx.paymentStatus === 'Pending'));
+            document.getElementById('refundBox').classList.toggle('hidden', !(isMgr && tx.paymentStatus === 'Paid'));
+            document.getElementById('verUtr').value = tx.utr || '';
+            document.getElementById('verAmt').value = tx.amount;
+            document.getElementById('refAmt').value = Math.max(0, tx.amount - (tx.refundedAmount || 0));
+
+            document.getElementById('modalLogs').innerHTML = (tx.logs || []).map(l => `
+                <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+                    <div class="flex justify-between text-[11px]"><span class="font-bold text-blue-400">${l.eventType}</span><span class="text-slate-500">${new Date(l.createdAt).toLocaleString('en-IN')}</span></div>
+                    <div class="text-slate-300 mt-0.5">${l.description}</div>
+                </div>
+            `).join('') || '<div class="text-slate-500">No logs recorded.</div>';
+
+            document.getElementById('txActionModal').classList.remove('hidden');
+        }
+
+        async function handleVerify() {
+            if (!activeTx) return;
+            const res = await paymentGatewayService.verifySettlement(activeTx.id, document.getElementById('verUtr').value.trim(), document.getElementById('verAmt').value);
+            alert(res.message || (res.success ? 'Verified!' : 'Verification failed.'));
+            if (res.success) {
+                document.getElementById('txActionModal').classList.add('hidden');
+                await loadAll();
+            }
+        }
+
+        async function handleFail() {
+            if (!activeTx) return;
+            const reason = prompt('Failure reason:', 'Bank credit not received / expired');
+            if (!reason) return;
+            const res = await paymentGatewayService.markFailed(activeTx.id, reason);
+            alert(res.message || 'Updated.');
+            if (res.success) {
+                document.getElementById('txActionModal').classList.add('hidden');
+                await loadAll();
+            }
+        }
+
+        async function handleRefund() {
+            if (!activeTx) return;
+            const res = await paymentGatewayService.initiateRefund(
+                activeTx.id,
+                document.getElementById('refAmt').value,
+                document.getElementById('refReason').value.trim() || 'Customer Refund',
+                document.getElementById('refConfirmed').checked
+            );
+            alert(res.message || 'Refund processed.');
+            if (res.success) {
+                document.getElementById('txActionModal').classList.add('hidden');
+                await loadAll();
+            }
+        }
+    </script>
+</body>
+</html>

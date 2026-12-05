@@ -3,9 +3,10 @@ import { requireAuth } from './utils/authGuard.js';
 import { authService } from './services/authService.js';
 import { dashboardService } from './services/dashboardService.js';
 import { initSidebar } from './components/sidebar.js';
-import { initTopbar } from './components/topbar.js';
+import { initTopbar } from './components/topbar.js?v=3.7';
 import { switchUserRole, ROLE_ACCOUNTS } from './components/roleSwitcher.js';
 import { getRoleDetails } from './config/permissions.js';
+import { getCurrentTheme } from './utils/theme.js';
 
 // Enforce authentication before loading dashboard
 const currentUser = requireAuth();
@@ -15,6 +16,8 @@ if (!currentUser) {
 
 let salesOverviewChart = null;
 let salesVsPurchaseChart = null;
+let cachedSalesOverviewData = null;
+let cachedSalesVsPurchaseData = null;
 let activePeriod = '7D';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -32,6 +35,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 4. Attach Action & Filter Handlers
     attachDashboardEvents();
+
+    // 5. Dynamic theme switching listener for live charts
+    window.addEventListener('themeChanged', () => {
+        if (cachedSalesOverviewData) {
+            renderSalesOverviewChart(cachedSalesOverviewData);
+        }
+        if (cachedSalesVsPurchaseData) {
+            renderSalesVsPurchaseChart(cachedSalesVsPurchaseData);
+        }
+    });
 });
 
 function setPersonalizedGreeting(user) {
@@ -151,10 +164,28 @@ function renderSecondarySummaryCards(data) {
     document.getElementById('kpiOutOfStockSub').textContent = data.outOfStockCount.label;
 }
 
+// Helper to obtain theme colors for Chart.js
+function getChartThemeColors() {
+    const isDark = getCurrentTheme() === 'dark';
+    return {
+        gridColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.06)',
+        textColor: isDark ? '#94A3B8' : '#475569',
+        targetColor: isDark ? '#64748B' : '#94A3B8',
+        purchaseBarColor: isDark ? '#334155' : '#94A3B8',
+        tooltipBg: isDark ? '#101827' : '#FFFFFF',
+        tooltipTitle: isDark ? '#F8FAFC' : '#0F172A',
+        tooltipBody: isDark ? '#94A3B8' : '#475569',
+        tooltipBorder: isDark ? '#1E293B' : '#E2E8F0'
+    };
+}
+
 // 3. Sales Overview Area Chart
 function renderSalesOverviewChart(data) {
     const ctx = document.getElementById('salesOverviewCanvas');
     if (!ctx) return;
+
+    cachedSalesOverviewData = data;
+    const colors = getChartThemeColors();
 
     if (salesOverviewChart) {
         salesOverviewChart.destroy();
@@ -180,7 +211,7 @@ function renderSalesOverviewChart(data) {
                 {
                     label: 'Sales Target (₹)',
                     data: data.target,
-                    borderColor: '#64748b',
+                    borderColor: colors.targetColor,
                     borderDash: [4, 4],
                     borderWidth: 1.5,
                     fill: false,
@@ -196,9 +227,21 @@ function renderSalesOverviewChart(data) {
                 legend: {
                     position: 'top',
                     align: 'end',
-                    labels: { boxWidth: 12, usePointStyle: true, font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" } }
+                    labels: { 
+                        boxWidth: 12, 
+                        usePointStyle: true, 
+                        color: colors.textColor,
+                        font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" } 
+                    }
                 },
                 tooltip: {
+                    backgroundColor: colors.tooltipBg,
+                    titleColor: colors.tooltipTitle,
+                    bodyColor: colors.tooltipBody,
+                    borderColor: colors.tooltipBorder,
+                    borderWidth: 1,
+                    padding: 10,
+                    cornerRadius: 8,
                     callbacks: {
                         label: (ctx) => ` ${ctx.dataset.label}: ₹${ctx.parsed.y.toLocaleString('en-IN')}`
                     }
@@ -206,13 +249,13 @@ function renderSalesOverviewChart(data) {
             },
             scales: {
                 x: {
-                    grid: { color: 'rgba(255, 255, 255, 0.04)' },
-                    ticks: { color: '#94a3b8', font: { size: 11 } }
+                    grid: { color: colors.gridColor },
+                    ticks: { color: colors.textColor, font: { size: 11 } }
                 },
                 y: {
-                    grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                    grid: { color: colors.gridColor },
                     ticks: {
-                        color: '#94a3b8',
+                        color: colors.textColor,
                         font: { size: 11 },
                         callback: (v) => `₹${(v >= 100000 ? (v / 100000).toFixed(1) + 'L' : (v / 1000).toFixed(0) + 'k')}`
                     }
@@ -226,6 +269,9 @@ function renderSalesOverviewChart(data) {
 function renderSalesVsPurchaseChart(data) {
     const ctx = document.getElementById('salesVsPurchaseCanvas');
     if (!ctx) return;
+
+    cachedSalesVsPurchaseData = data;
+    const colors = getChartThemeColors();
 
     if (salesVsPurchaseChart) {
         salesVsPurchaseChart.destroy();
@@ -245,7 +291,7 @@ function renderSalesVsPurchaseChart(data) {
                 {
                     label: 'Purchases (₹L)',
                     data: data.purchases,
-                    backgroundColor: '#334155',
+                    backgroundColor: colors.purchaseBarColor,
                     borderRadius: 6
                 }
             ]
@@ -257,9 +303,20 @@ function renderSalesVsPurchaseChart(data) {
                 legend: {
                     position: 'top',
                     align: 'end',
-                    labels: { boxWidth: 10, font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" } }
+                    labels: { 
+                        boxWidth: 10, 
+                        color: colors.textColor,
+                        font: { size: 11, family: "'Plus Jakarta Sans', sans-serif" } 
+                    }
                 },
                 tooltip: {
+                    backgroundColor: colors.tooltipBg,
+                    titleColor: colors.tooltipTitle,
+                    bodyColor: colors.tooltipBody,
+                    borderColor: colors.tooltipBorder,
+                    borderWidth: 1,
+                    padding: 10,
+                    cornerRadius: 8,
                     callbacks: {
                         label: (ctx) => ` ${ctx.dataset.label}: ₹${ctx.parsed.y}L`
                     }
@@ -268,12 +325,12 @@ function renderSalesVsPurchaseChart(data) {
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { color: '#94a3b8', font: { size: 11 } }
+                    ticks: { color: colors.textColor, font: { size: 11 } }
                 },
                 y: {
-                    grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                    grid: { color: colors.gridColor },
                     ticks: {
-                        color: '#94a3b8',
+                        color: colors.textColor,
                         font: { size: 11 },
                         callback: (v) => `₹${v}L`
                     }
@@ -300,7 +357,7 @@ function renderTopProductsTable(products) {
                 </div>
             </td>
             <td class="py-3 px-3">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-mono border border-slate-700">
+                <span class="badge-variant-pill px-2 py-0.5 rounded bg-slate-800 text-slate-100 text-[11px] font-mono border border-slate-700">
                     ${p.variant}
                 </span>
             </td>
@@ -325,7 +382,7 @@ function renderLowStockTable(items) {
                 <div class="text-[10px] text-slate-500 font-mono">${item.sku}</div>
             </td>
             <td class="py-3 px-3">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-mono border border-slate-700">
+                <span class="badge-variant-pill px-2 py-0.5 rounded bg-slate-800 text-slate-100 text-[11px] font-mono border border-slate-700">
                     ${item.variant}
                 </span>
             </td>
@@ -364,12 +421,12 @@ function renderRecentSalesTable(sales) {
             </td>
             <td class="py-3 px-3 text-right font-mono font-bold text-slate-100">${s.amount}</td>
             <td class="py-3 px-3 text-right">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold border ${
                     s.status === 'Paid'
                         ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                         : s.status === 'Partial'
                         ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                        : 'bg-slate-800 text-slate-300 border-slate-700'
+                        : 'badge-status-credit bg-slate-800 text-slate-100 border-slate-700'
                 }">
                     ${s.status} • ${s.paymentMode}
                 </span>

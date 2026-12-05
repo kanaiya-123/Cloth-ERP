@@ -1,8 +1,10 @@
 // CLOTHERP - Centralized Authentication Service
 import { ROLES, hasPermission as checkPermission } from '../config/permissions.js';
+import { apiClient } from './apiClient.js';
 
 const SESSION_KEY = 'clotherp_auth_session';
 const REMEMBER_KEY = 'clotherp_remembered_email';
+const DYNAMIC_USERS_KEY = 'clotherp_dynamic_users';
 
 /**
  * =========================================================================
@@ -89,59 +91,91 @@ class AuthService {
      * @returns {Promise<{ success: boolean, user?: object, message?: string }>}
      */
     async login(identifier, password, rememberMe = false) {
-        // Artificial network delay to simulate realistic ERP server authentication (400ms)
-        await new Promise(resolve => setTimeout(resolve, 400));
-
         if (!identifier || !password) {
             return { success: false, message: 'Please enter both identifier and password.' };
         }
 
-        const trimmedId = identifier.trim().toLowerCase();
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier: identifier.trim(), password, rememberMe })
+            });
 
-        const match = DEMO_USERS.find(u => 
-            (u.email.toLowerCase() === trimmedId || u.username.toLowerCase() === trimmedId) &&
-            u.password === password
-        );
+            const json = await res.json();
+            if (!res.ok || !json.success || !json.data) {
+                return { success: false, message: json.message || 'Invalid username/email or password.' };
+            }
 
-        if (!match) {
-            return { success: false, message: 'Invalid username/email or password.' };
+            const d = json.data;
+            apiClient.setToken(d.token, rememberMe);
+
+            const sessionUser = {
+                id: `usr_${d.username}`,
+                name: d.name,
+                username: d.username,
+                email: d.email,
+                role: d.role,
+                avatar: d.avatar,
+                branch: d.branch,
+                loginTime: new Date().toISOString()
+            };
+
+            this.currentUser = sessionUser;
+
+            const storage = rememberMe ? localStorage : sessionStorage;
+            storage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+
+            if (rememberMe) {
+                localStorage.setItem(REMEMBER_KEY, d.email);
+            } else {
+                localStorage.removeItem(REMEMBER_KEY);
+            }
+
+            return { success: true, user: sessionUser };
+        } catch (err) {
+            console.warn('API login failed, checking local fallback:', err);
+            const trimmedId = identifier.trim().toLowerCase();
+            const match = DEMO_USERS.find(u =>
+                (u.email.toLowerCase() === trimmedId || u.username.toLowerCase() === trimmedId) &&
+                u.password === password
+            );
+
+            if (!match) {
+                return { success: false, message: 'Invalid username/email or password.' };
+            }
+
+            const sessionUser = {
+                id: match.id,
+                name: match.name,
+                username: match.username,
+                email: match.email,
+                role: match.role,
+                avatar: match.avatar,
+                branch: match.branch,
+                loginTime: new Date().toISOString()
+            };
+
+            this.currentUser = sessionUser;
+            const storage = rememberMe ? localStorage : sessionStorage;
+            storage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+
+            if (rememberMe) {
+                localStorage.setItem(REMEMBER_KEY, match.email);
+            } else {
+                localStorage.removeItem(REMEMBER_KEY);
+            }
+
+            return { success: true, user: sessionUser };
         }
-
-        // Minimal safe session object (excluding password)
-        const sessionUser = {
-            id: match.id,
-            name: match.name,
-            username: match.username,
-            email: match.email,
-            role: match.role,
-            avatar: match.avatar,
-            branch: match.branch,
-            loginTime: new Date().toISOString()
-        };
-
-        this.currentUser = sessionUser;
-
-        // Persist session
-        const storage = rememberMe ? localStorage : sessionStorage;
-        storage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
-
-        if (rememberMe) {
-            localStorage.setItem(REMEMBER_KEY, match.email);
-        } else {
-            localStorage.removeItem(REMEMBER_KEY);
-        }
-
-        return { success: true, user: sessionUser };
     }
 
     /**
      * Terminate user session
-     * 
-     * FUTURE ASP.NET CORE API REPLACEMENT POINT:
-     * await fetch('/api/auth/logout', { method: 'POST' });
      */
     async logout() {
         this.currentUser = null;
+        apiClient.clearToken();
         localStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(SESSION_KEY);
     }

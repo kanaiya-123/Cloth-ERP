@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Purchase Order & Proforma Details — CLOTHERP</title>
@@ -34,7 +53,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 
     <!-- html2pdf for Direct Client-side WeasyPrint PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -72,9 +91,9 @@
                                 <span class="text-slate-600">/</span>
                                 <span class="text-xs text-blue-400 font-bold font-mono" id="headerPoNum">PUR-000001</span>
                             </div>
-                            <h1 class="text-2xl font-extrabold text-white mt-1 flex items-center space-x-3">
+                            <h1 class="text-2xl font-extrabold text-white mt-1 flex flex-wrap items-center gap-2.5">
                                 <span id="headerSupplierName">Surat Silk Mills</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border" id="headerStatusBadge">Confirmed</span>
+                                <span class="badge-confirmed-blue" id="headerStatusBadge">Confirmed</span>
                             </h1>
                             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-400">
                                 <span>PO Date: <strong class="font-mono text-slate-200" id="headerDate">2026-08-20</strong></span>
@@ -113,6 +132,16 @@
                             <button id="btnOpenPaymentModal" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center space-x-1.5">
                                 <i data-lucide="credit-card" class="w-3.5 h-3.5 text-emerald-400"></i>
                                 <span>Record Payment</span>
+                            </button>
+
+                            <button id="btnEditPurchase" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-xs font-semibold transition flex items-center space-x-1.5">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>Edit Purchase</span>
+                            </button>
+
+                            <button id="btnOpenPurchaseLogistics" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-semibold transition flex items-center space-x-1.5">
+                                <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                                <span>Courier / Transport</span>
                             </button>
 
                             <a href="#" id="btnReceiveGoods" class="btn-primary px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow transition flex items-center space-x-1.5">
@@ -273,6 +302,82 @@
                                     <div class="flex justify-between border-t border-slate-800 pt-2 font-bold text-sm text-white">
                                         <span>Grand Total</span>
                                         <span class="font-mono text-blue-300" id="ovGrandTotal">₹0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Billing Person & Company Details -->
+                            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                    <div class="flex items-center space-x-2 text-xs font-bold text-white">
+                                        <i data-lucide="building-2" class="w-4 h-4 text-indigo-400"></i>
+                                        <span>Billing Person &amp; Company Details</span>
+                                    </div>
+                                    <button type="button" id="btnEditPurBillingCard" class="px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-semibold transition flex items-center space-x-1">
+                                        <i data-lucide="edit-2" class="w-3 h-3"></i>
+                                        <span>Edit</span>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Billing Company</span>
+                                        <span class="font-bold text-slate-200" id="ovPurCompanyName">CLOTHERP Apparel Industries Pvt. Ltd.</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Company GSTIN</span>
+                                        <span class="font-mono font-bold text-blue-300" id="ovPurCompanyGstin">24AABCC1234F1Z5</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Company Phone</span>
+                                        <span class="font-mono text-slate-300" id="ovPurCompanyPhone">+91 79 4899 2200</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Billing / Procurement Person</span>
+                                        <span class="font-bold text-emerald-300" id="ovPurBillingPerson">—</span>
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <span class="text-slate-500 text-[11px] block">Company Address</span>
+                                        <span class="text-slate-400 text-[11px]" id="ovPurCompanyAddr">—</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Separate Courier & Transport Logistics Card -->
+                            <div class="glass-card p-5 rounded-2xl border border-slate-800 space-y-4">
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                                    <div class="flex items-center space-x-2 text-xs font-bold text-white">
+                                        <i data-lucide="truck" class="w-4 h-4 text-emerald-400"></i>
+                                        <span>Courier &amp; Transport Logistics</span>
+                                    </div>
+                                    <button type="button" id="btnEditPurLogisticsCard" class="px-2.5 py-1 rounded-lg bg-emerald-600/15 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/30 text-[11px] font-semibold transition flex items-center space-x-1">
+                                        <i data-lucide="plus-circle" class="w-3 h-3"></i>
+                                        <span>Add / Edit</span>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Logistics Mode</span>
+                                        <span class="font-bold text-blue-300" id="ovPurLogMode">Transport</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block" id="ovPurLogCarrierLabel">Transport / Courier Name</span>
+                                        <span class="font-bold text-slate-200" id="ovPurLogCarrier">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block" id="ovPurLogDocLabel">LR / Docket Number</span>
+                                        <span class="font-mono text-emerald-300 font-bold" id="ovPurLogDocNo">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block" id="ovPurLogExtraLabel">Vehicle Number</span>
+                                        <span class="font-mono text-slate-300" id="ovPurLogExtra">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Driver / Contact</span>
+                                        <span class="text-slate-300" id="ovPurLogDriver">—</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 text-[11px] block">Freight / Courier Charges</span>
+                                        <span class="font-mono font-bold text-amber-300" id="ovPurLogCharges">₹0.00</span>
                                     </div>
                                 </div>
                             </div>
@@ -637,17 +742,183 @@
         </div>
     </div>
 
+    <!-- MODAL: EDIT PURCHASE, BILLING PERSON & COMPANY DETAILS -->
+    <div id="editPurchaseModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card max-w-xl w-full rounded-2xl border border-slate-700 shadow-2xl p-6 space-y-4 bg-slate-900 my-8">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-white">Edit Purchase, Billing Person &amp; Company Details</h3>
+                </div>
+                <button type="button" id="btnCloseEditPurchaseModal" class="p-1 rounded-lg text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="editPurchaseForm" class="space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">PO Date</label>
+                        <input type="date" id="editPurDate" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Expected Delivery</label>
+                        <input type="date" id="editPurExpDate" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Reference #</label>
+                        <input type="text" id="editPurRef" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Company &amp; Billing Person Details</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company Name</label>
+                            <input type="text" id="editPurCompName" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company GSTIN</label>
+                            <input type="text" id="editPurCompGstin" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company Phone</label>
+                            <input type="text" id="editPurCompPhone" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Billing / Purchase Person</label>
+                            <input type="text" id="editPurBillingPerson" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Role / Designation</label>
+                            <input type="text" id="editPurBillingRole" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Company Address</label>
+                            <input type="text" id="editPurCompAddr" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">PO Notes / Instructions</label>
+                    <textarea id="editPurNotes" rows="2" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" id="btnCancelEditPurchase" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow transition">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT COURIER & TRANSPORT DETAILS -->
+    <div id="editPurLogisticsModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card max-w-lg w-full rounded-2xl border border-slate-700 shadow-2xl p-6 space-y-4 bg-slate-900 my-8">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="truck" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-white">Add / Edit Courier &amp; Transport Details</h3>
+                </div>
+                <button type="button" id="btnClosePurLogisticsModal" class="p-1 rounded-lg text-slate-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="editPurLogisticsForm" class="space-y-4 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Logistics Mode</label>
+                    <select id="purLogModeSelect" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-semibold">
+                        <option value="Transport">Transport / Roadlines (LR &amp; Vehicle)</option>
+                        <option value="Courier">Courier (BlueDart / Delhivery / DTDC)</option>
+                        <option value="Local Delivery">Local Delivery</option>
+                    </select>
+                </div>
+
+                <!-- Courier Fields -->
+                <div id="purCourierFieldsGroup" class="p-3.5 rounded-xl bg-blue-950/20 border border-blue-800/40 space-y-3 hidden">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Courier Service Details</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Courier Company Name</label>
+                            <input type="text" id="purLogCourierName" placeholder="e.g. BlueDart / DTDC" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Docket / AWB Number</label>
+                            <input type="text" id="purLogDocketNo" placeholder="e.g. BD-9920144" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Dispatch Date</label>
+                            <input type="date" id="purLogDispatchDate" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Courier Charges (₹)</label>
+                            <input type="number" min="0" step="0.01" id="purLogCourierCharges" value="0" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transport Fields -->
+                <div id="purTransportFieldsGroup" class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Transport &amp; LR Details</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Transport / Roadlines Name</label>
+                            <input type="text" id="purLogTransportName" placeholder="e.g. Navkar Roadlines" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">LR (Lorry Receipt) Number</label>
+                            <input type="text" id="purLogLrNumber" placeholder="e.g. LR-987456" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Vehicle Number</label>
+                            <input type="text" id="purLogVehicleNo" placeholder="e.g. GJ-05-BT-4421" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Freight Charges (₹)</label>
+                            <input type="number" min="0" step="0.01" id="purLogFreightCharges" value="0" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Driver Name</label>
+                            <input type="text" id="purLogDriverName" placeholder="Driver full name" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Driver Mobile</label>
+                            <input type="text" id="purLogDriverMobile" placeholder="+91 98..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Logistics Notes</label>
+                    <input type="text" id="purLogNotes" placeholder="Transport / consignment instructions..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white">
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-3 border-t border-slate-800">
+                    <button type="button" id="btnCancelPurLogisticsModal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow transition">Save Logistics</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Script Handling -->
     <script type="module">
         import { requireAuth } from './assets/js/utils/authGuard.js';
         import { authService } from './assets/js/services/authService.js';
-        import { purchaseService } from './assets/js/services/purchaseService.js';
+        import { purchaseService } from './assets/js/services/purchaseService.js?v=4.9';
         import { purchaseWorkflowService } from './assets/js/services/purchaseWorkflowService.js';
         import { companySettingsService } from './assets/js/services/companySettingsService.js';
-        import { easyPrintService } from './assets/js/services/easyPrintService.js';
+        import { easyPrintService } from './assets/js/services/easyPrintService.js?v=5.1';
         import { openEasyPrint } from './assets/js/components/easyPrintModal.js';
         import { initSidebar } from './assets/js/components/sidebar.js';
-        import { initTopbar } from './assets/js/components/topbar.js';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
         import { initProfileMenu } from './assets/js/components/profileMenu.js';
         import { PERMISSIONS } from './assets/js/config/permissions.js';
 
@@ -668,8 +939,11 @@
             const initialTab = urlParams.get('tab') || 'tabOverview';
 
             await loadPurchaseDetails(purchaseId);
+            window.__clotherpRefresh = () => loadPurchaseDetails(currentPurchase?.id || purchaseId);
             attachTabEvents(initialTab);
             attachPaymentModalEvents();
+            attachEditPurchaseModalEvents();
+            attachPurchaseLogisticsModalEvents();
             attachProformaModalEvents();
             attachWorkflowActions();
         });
@@ -694,14 +968,15 @@
 
             const badge = document.getElementById('headerStatusBadge');
             badge.textContent = currentPurchase.status;
-            badge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
-                currentPurchase.status === 'Fully Received' || currentPurchase.status === 'Received' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                currentPurchase.status === 'In Transit' ? 'bg-blue-500/10 text-blue-400 border-blue-500/20' :
-                currentPurchase.status === 'Partially Received' ? 'bg-purple-500/10 text-purple-400 border-purple-500/20' :
-                currentPurchase.status === 'Confirmed' || currentPurchase.status === 'PO Generated' ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' :
-                currentPurchase.status === 'Cancelled' ? 'bg-red-500/10 text-red-400 border-red-500/20' :
-                'bg-slate-800 text-slate-300 border-slate-700'
-            }`;
+            badge.className = (currentPurchase.status === 'Fully Received' || currentPurchase.status === 'Received')
+                ? 'badge-stock-green'
+                : (currentPurchase.status === 'Confirmed' || currentPurchase.status === 'PO Generated' || currentPurchase.status === 'In Transit')
+                    ? 'badge-confirmed-blue'
+                    : `px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${
+                        currentPurchase.status === 'Partially Received' ? 'bg-purple-500/15 text-purple-300 border-purple-500/30' :
+                        currentPurchase.status === 'Cancelled' ? 'bg-red-500/15 text-red-300 border-red-500/30' :
+                        'bg-slate-800 text-slate-300 border-slate-700'
+                    }`;
 
             // Stepper Highlights
             updateWorkflowStepper(currentPurchase.status);
@@ -766,6 +1041,39 @@
                 document.getElementById('ovIGST').textContent = `₹${(currentPurchase.igstTotal || 0).toLocaleString('en-IN')}`;
             }
             document.getElementById('ovGrandTotal').textContent = `₹${(currentPurchase.grandTotal || 0).toLocaleString('en-IN')}`;
+
+            // Billing Company & Billing Person
+            const comp = currentPurchase.billingCompany || {};
+            const bp = currentPurchase.billingPerson || {};
+            document.getElementById('ovPurCompanyName').textContent = comp.companyName || 'CLOTHERP Apparel Industries Pvt. Ltd.';
+            document.getElementById('ovPurCompanyGstin').textContent = comp.companyGstin || '24AABCC1234F1Z5';
+            document.getElementById('ovPurCompanyPhone').textContent = comp.companyPhone || '+91 79 4899 2200';
+            document.getElementById('ovPurBillingPerson').textContent = `${bp.name || user.name} (${bp.role || user.role || 'Staff'})`;
+            document.getElementById('ovPurCompanyAddr').textContent = comp.companyAddress || 'Plot 104-108, GIDC Apparel Park, Khokhra, Ahmedabad, Gujarat - 380008';
+
+            // Courier & Transport Logistics
+            const ship = currentPurchase.shipment || {};
+            const mode = ship.mode || 'Transport';
+            document.getElementById('ovPurLogMode').textContent = mode;
+            if (mode === 'Courier') {
+                document.getElementById('ovPurLogCarrierLabel').textContent = 'Courier Company';
+                document.getElementById('ovPurLogDocLabel').textContent = 'Docket / AWB #';
+                document.getElementById('ovPurLogExtraLabel').textContent = 'Dispatch Date';
+                document.getElementById('ovPurLogCarrier').textContent = ship.courierName || 'Not Specified';
+                document.getElementById('ovPurLogDocNo').textContent = ship.docketNumber || '—';
+                document.getElementById('ovPurLogExtra').textContent = ship.dispatchDate || currentPurchase.purchaseDate || '—';
+                document.getElementById('ovPurLogDriver').textContent = ship.notes || 'Courier Consignment';
+                document.getElementById('ovPurLogCharges').textContent = `₹${(ship.courierCharges || 0).toLocaleString('en-IN')}`;
+            } else {
+                document.getElementById('ovPurLogCarrierLabel').textContent = 'Transport Carrier';
+                document.getElementById('ovPurLogDocLabel').textContent = 'LR Number';
+                document.getElementById('ovPurLogExtraLabel').textContent = 'Vehicle Number';
+                document.getElementById('ovPurLogCarrier').textContent = ship.transportName || 'Not Specified';
+                document.getElementById('ovPurLogDocNo').textContent = ship.lrNumber || '—';
+                document.getElementById('ovPurLogExtra').textContent = ship.vehicleNumber || '—';
+                document.getElementById('ovPurLogDriver').textContent = ship.driverName ? `${ship.driverName} (${ship.driverMobile || ''})` : '—';
+                document.getElementById('ovPurLogCharges').textContent = `₹${(ship.freightCharges || 0).toLocaleString('en-IN')}`;
+            }
 
             // Tab 2: Items Table
             document.getElementById('tabItemCount').textContent = currentPurchase.items.length;
@@ -1337,6 +1645,130 @@
                     await loadPurchaseDetails(currentPurchase.id);
                 } else {
                     showToast(res.message || 'Error recording payment.', 'error');
+                }
+            });
+        }
+
+        function attachEditPurchaseModalEvents() {
+            const modal = document.getElementById('editPurchaseModal');
+            const openModal = () => {
+                if (!currentPurchase) return;
+                const comp = currentPurchase.billingCompany || {};
+                const bp = currentPurchase.billingPerson || {};
+                document.getElementById('editPurDate').value = currentPurchase.purchaseDate || '';
+                document.getElementById('editPurExpDate').value = currentPurchase.expectedDeliveryDate || '';
+                document.getElementById('editPurRef').value = currentPurchase.referenceNumber || '';
+                document.getElementById('editPurCompName').value = comp.companyName || 'CLOTHERP Apparel Industries Pvt. Ltd.';
+                document.getElementById('editPurCompGstin').value = comp.companyGstin || '24AABCC1234F1Z5';
+                document.getElementById('editPurCompPhone').value = comp.companyPhone || '+91 79 4899 2200';
+                document.getElementById('editPurBillingPerson').value = bp.name || user.name || '';
+                document.getElementById('editPurBillingRole').value = bp.role || user.role || 'PurchaseStaff';
+                document.getElementById('editPurCompAddr').value = comp.companyAddress || 'Plot 104-108, GIDC Apparel Park, Khokhra, Ahmedabad, Gujarat - 380008';
+                document.getElementById('editPurNotes').value = currentPurchase.notes || '';
+                modal.classList.remove('hidden');
+            };
+            const closeModal = () => modal.classList.add('hidden');
+
+            document.getElementById('btnEditPurchase')?.addEventListener('click', openModal);
+            document.getElementById('btnEditPurBillingCard')?.addEventListener('click', openModal);
+            document.getElementById('btnCloseEditPurchaseModal')?.addEventListener('click', closeModal);
+            document.getElementById('btnCancelEditPurchase')?.addEventListener('click', closeModal);
+
+            document.getElementById('editPurchaseForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const res = await purchaseService.updatePurchaseDetails(currentPurchase.id, {
+                    purchaseDate: document.getElementById('editPurDate').value,
+                    expectedDeliveryDate: document.getElementById('editPurExpDate').value,
+                    referenceNumber: document.getElementById('editPurRef').value.trim(),
+                    notes: document.getElementById('editPurNotes').value.trim(),
+                    billingCompany: {
+                        companyName: document.getElementById('editPurCompName').value.trim(),
+                        companyGstin: document.getElementById('editPurCompGstin').value.trim(),
+                        companyPhone: document.getElementById('editPurCompPhone').value.trim(),
+                        companyAddress: document.getElementById('editPurCompAddr').value.trim()
+                    },
+                    billingPerson: {
+                        name: document.getElementById('editPurBillingPerson').value.trim(),
+                        role: document.getElementById('editPurBillingRole').value.trim()
+                    },
+                    activityAction: `Edited purchase, billing person & company details for ${currentPurchase.purchaseNumber}`
+                }, user.name);
+
+                if (res.success) {
+                    closeModal();
+                    showToast('Purchase, billing person & company details updated!', 'success');
+                    await loadPurchaseDetails(currentPurchase.id);
+                } else {
+                    showToast(res.message || 'Failed to update purchase.', 'error');
+                }
+            });
+        }
+
+        function attachPurchaseLogisticsModalEvents() {
+            const modal = document.getElementById('editPurLogisticsModal');
+            const modeSelect = document.getElementById('purLogModeSelect');
+            const courierGrp = document.getElementById('purCourierFieldsGroup');
+            const transportGrp = document.getElementById('purTransportFieldsGroup');
+
+            const toggleGroups = () => {
+                const mode = modeSelect.value;
+                courierGrp.classList.toggle('hidden', mode !== 'Courier');
+                transportGrp.classList.toggle('hidden', mode === 'Courier');
+            };
+            modeSelect?.addEventListener('change', toggleGroups);
+
+            const openModal = () => {
+                if (!currentPurchase) return;
+                const ship = currentPurchase.shipment || {};
+                modeSelect.value = ship.mode || 'Transport';
+                document.getElementById('purLogCourierName').value = ship.courierName || '';
+                document.getElementById('purLogDocketNo').value = ship.docketNumber || '';
+                document.getElementById('purLogDispatchDate').value = ship.dispatchDate || currentPurchase.purchaseDate || '';
+                document.getElementById('purLogCourierCharges').value = ship.courierCharges || 0;
+                document.getElementById('purLogTransportName').value = ship.transportName || '';
+                document.getElementById('purLogLrNumber').value = ship.lrNumber || '';
+                document.getElementById('purLogVehicleNo').value = ship.vehicleNumber || '';
+                document.getElementById('purLogFreightCharges').value = ship.freightCharges || 0;
+                document.getElementById('purLogDriverName').value = ship.driverName || '';
+                document.getElementById('purLogDriverMobile').value = ship.driverMobile || '';
+                document.getElementById('purLogNotes').value = ship.notes || '';
+                toggleGroups();
+                modal.classList.remove('hidden');
+            };
+            const closeModal = () => modal.classList.add('hidden');
+
+            document.getElementById('btnOpenPurchaseLogistics')?.addEventListener('click', openModal);
+            document.getElementById('btnEditPurLogisticsCard')?.addEventListener('click', openModal);
+            document.getElementById('btnClosePurLogisticsModal')?.addEventListener('click', closeModal);
+            document.getElementById('btnCancelPurLogisticsModal')?.addEventListener('click', closeModal);
+
+            document.getElementById('editPurLogisticsForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const mode = modeSelect.value;
+                const res = await purchaseService.updatePurchaseDetails(currentPurchase.id, {
+                    shipment: {
+                        mode: mode,
+                        courierName: document.getElementById('purLogCourierName').value.trim(),
+                        docketNumber: document.getElementById('purLogDocketNo').value.trim(),
+                        dispatchDate: document.getElementById('purLogDispatchDate').value,
+                        courierCharges: parseFloat(document.getElementById('purLogCourierCharges').value) || 0,
+                        transportName: document.getElementById('purLogTransportName').value.trim(),
+                        lrNumber: document.getElementById('purLogLrNumber').value.trim(),
+                        vehicleNumber: document.getElementById('purLogVehicleNo').value.trim().toUpperCase(),
+                        freightCharges: parseFloat(document.getElementById('purLogFreightCharges').value) || 0,
+                        driverName: document.getElementById('purLogDriverName').value.trim(),
+                        driverMobile: document.getElementById('purLogDriverMobile').value.trim(),
+                        notes: document.getElementById('purLogNotes').value.trim()
+                    },
+                    activityAction: `Updated ${mode} logistics details for ${currentPurchase.purchaseNumber}`
+                }, user.name);
+
+                if (res.success) {
+                    closeModal();
+                    showToast(`${mode} logistics details saved!`, 'success');
+                    await loadPurchaseDetails(currentPurchase.id);
+                } else {
+                    showToast(res.message || 'Failed to save logistics.', 'error');
                 }
             });
         }

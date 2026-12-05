@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile & Account Settings — CLOTHERP</title>
@@ -34,7 +53,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 </head>
 <body class="bg-[#090D16] text-slate-100 antialiased selection:bg-blue-600 selection:text-white bg-grid-pattern overflow-x-hidden min-h-screen">
 
@@ -53,28 +72,28 @@
             <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl w-full mx-auto">
                 
                 <!-- Page Header & User Hero Card -->
-                <div class="p-6 rounded-3xl bg-gradient-to-r from-blue-950/40 via-slate-900 to-indigo-950/40 border border-slate-800 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="profile-hero-card p-6 rounded-3xl bg-gradient-to-r from-blue-950/40 via-slate-900 to-indigo-950/40 border border-slate-800 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-6" style="background: linear-gradient(135deg, #0B1120 0%, #0F172A 50%, #172554 100%) !important; border: 1px solid #1E293B !important;">
                     <div class="flex items-center space-x-4">
-                        <div id="pageUserAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-xl shadow-blue-500/25 border-2 border-white/10">
+                        <div id="pageUserAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-xl shadow-blue-500/25 border-2 border-white/10" style="color: #FFFFFF !important;">
                             PS
                         </div>
                         <div>
                             <div class="flex items-center space-x-2.5">
-                                <h1 id="pageUserName" class="text-2xl font-black text-white">Priya Sharma</h1>
-                                <span id="pageUserRoleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">SalesStaff</span>
+                                <h1 id="pageUserName" class="text-2xl font-black text-white" style="color: #FFFFFF !important;">Priya Sharma</h1>
+                                <span id="pageUserRoleBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background-color: rgba(59, 130, 246, 0.25) !important; border: 1px solid rgba(59, 130, 246, 0.45) !important; color: #93C5FD !important;">SalesStaff</span>
                             </div>
-                            <p id="pageUserEmail" class="text-xs text-slate-400 font-mono mt-0.5">sales@clotherp.local</p>
-                            <div class="flex items-center space-x-3 mt-2 text-[11px] text-slate-400">
-                                <span id="pageUserBranch" class="flex items-center space-x-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-400"></i><span>Retail Counter #01</span></span>
+                            <p id="pageUserEmail" class="text-xs font-mono mt-0.5" style="color: #94A3B8 !important;">sales@clotherp.local</p>
+                            <div class="flex items-center space-x-3 mt-2 text-[11px]" style="color: #CBD5E1 !important;">
+                                <span id="pageUserBranch" class="flex items-center space-x-1" style="color: #CBD5E1 !important;"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-400"></i><span style="color: #CBD5E1 !important;">Retail Counter #01</span></span>
                                 <span>•</span>
-                                <span id="pageUserDept" class="flex items-center space-x-1"><i data-lucide="briefcase" class="w-3.5 h-3.5 text-indigo-400"></i><span>Retail Counter Sales & Billing</span></span>
+                                <span id="pageUserDept" class="flex items-center space-x-1" style="color: #CBD5E1 !important;"><i data-lucide="briefcase" class="w-3.5 h-3.5 text-indigo-400"></i><span style="color: #CBD5E1 !important;">Retail Counter Sales & Billing</span></span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Navigation Tabs -->
-                    <div class="flex items-center bg-slate-950/80 p-1.5 rounded-2xl border border-slate-800 text-xs self-start md:self-auto shadow-inner">
-                        <button type="button" class="page-tab-btn px-4 py-2 rounded-xl font-semibold transition bg-blue-600 text-white shadow" data-tab="profile">
+                    <div class="profile-nav-tabs flex items-center p-1.5 rounded-2xl border text-xs self-start md:self-auto shadow-inner" style="background-color: rgba(2, 6, 23, 0.85) !important; border: 1px solid #1E293B !important;">
+                        <button type="button" class="page-tab-btn px-4 py-2 rounded-xl font-semibold transition bg-blue-600 text-white shadow" data-tab="profile" style="color: #FFFFFF !important;">
                             <span class="flex items-center space-x-2"><i data-lucide="user" class="w-4 h-4"></i><span>My Profile</span></span>
                         </button>
                         <button type="button" class="page-tab-btn px-4 py-2 rounded-xl font-semibold transition text-slate-400 hover:text-white" data-tab="settings">
@@ -251,22 +270,22 @@
                 <!-- TAB 3: SESSION LOG -->
                 <div id="pageTabSessions" class="page-tab-pane hidden space-y-6">
                     <!-- Current Active Terminal -->
-                    <div class="p-5 rounded-2xl bg-gradient-to-r from-blue-950/50 to-slate-900 border border-blue-800/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="page-session-active-card p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4" style="background: linear-gradient(135deg, #0B1120 0%, #0F172A 50%, #172554 100%) !important; border: 1px solid #1E293B !important; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4) !important;">
                         <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 rounded-2xl bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold">
-                                <i data-lucide="monitor" class="w-6 h-6"></i>
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-bold flex-shrink-0" style="background-color: rgba(37, 99, 235, 0.25) !important; border: 1px solid rgba(59, 130, 246, 0.35) !important; color: #60A5FA !important;">
+                                <i data-lucide="monitor" class="w-6 h-6" style="color: #60A5FA !important;"></i>
                             </div>
                             <div>
                                 <div class="flex items-center space-x-2.5">
-                                    <span class="text-sm font-bold text-white">Current Active Session</span>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Active Terminal</span>
+                                    <span class="session-active-title text-sm font-bold" style="color: #FFFFFF !important; font-weight: 800 !important;">Current Active Session</span>
+                                    <span class="session-active-badge px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background-color: rgba(16, 185, 129, 0.2) !important; color: #6EE7B7 !important; border: 1px solid rgba(16, 185, 129, 0.4) !important;">Active Terminal</span>
                                 </div>
-                                <p class="text-xs text-slate-400 mt-1">Desktop Chrome (Windows 11) • IP: 127.0.0.1 (Local POS Host) • Surat Retail Counter #01</p>
+                                <p class="session-active-details text-xs mt-1 font-mono" style="color: #CBD5E1 !important;">Desktop Chrome (Windows 11) • IP: 127.0.0.1 (Local POS Host) • Surat Retail Counter #01</p>
                             </div>
                         </div>
-                        <button type="button" id="pBtnTerminateOthers" class="px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-semibold transition flex items-center space-x-2 self-start md:self-auto">
-                            <i data-lucide="shield-alert" class="w-4 h-4"></i>
-                            <span>Terminate All Other Sessions</span>
+                        <button type="button" id="pBtnTerminateOthers" class="session-terminate-btn px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center space-x-2 self-start md:self-auto" style="background: linear-gradient(135deg, rgba(225, 29, 72, 0.25) 0%, rgba(190, 18, 60, 0.3) 100%) !important; border: 1px solid rgba(244, 63, 94, 0.45) !important; color: #FECDD3 !important;">
+                            <i data-lucide="shield-alert" class="w-4 h-4" style="color: #FECDD3 !important;"></i>
+                            <span style="color: #FECDD3 !important;">Terminate All Other Sessions</span>
                         </button>
                     </div>
 
@@ -305,18 +324,16 @@
 
     <!-- Script Modules -->
     <script type="module">
-        import { sidebarComponent } from './assets/js/components/sidebar.js';
-        import { topbarComponent } from './assets/js/components/topbar.js';
-        import { initProfileMenu } from './assets/js/components/profileMenu.js';
-        import { userProfileService } from './assets/js/services/userProfileService.js';
+        import { initSidebar } from './assets/js/components/sidebar.js?v=4.5';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
+        import { initProfileMenu } from './assets/js/components/profileMenu.js?v=4.5';
+        import { userProfileService } from './assets/js/services/userProfileService.js?v=4.5';
 
-        document.addEventListener('DOMContentLoaded', () => {
-            // Render Shell
-            document.getElementById('sidebarMount').innerHTML = sidebarComponent.render();
-            document.getElementById('topbarMount').innerHTML = topbarComponent.render();
-            sidebarComponent.init();
-            topbarComponent.init();
-            initProfileMenu();
+        function startPage() {
+            // Render Topbar & Sidebar Shell
+            initSidebar('sidebarMount');
+            initTopbar('topbarMount');
+            initProfileMenu('profileMenuMount');
 
             loadProfile();
             loadSettings();
@@ -325,7 +342,13 @@
             attachForms();
 
             if (window.lucide) lucide.createIcons();
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startPage);
+        } else {
+            startPage();
+        }
 
         function attachTabs() {
             const urlParams = new URLSearchParams(window.location.search);

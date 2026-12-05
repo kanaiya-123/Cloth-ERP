@@ -1,8 +1,9 @@
-// CLOTHERP - Sales Orders & Invoices Management Service
+// CLOTHERP - Sales Orders & Invoices Management Service (SQL Server Synced)
 import { salesStore, SALES_STORAGE_KEYS } from './salesStore.js';
 import { customerService } from './customerService.js';
 import { taxService } from './taxService.js';
 import { salesInventoryIntegrationService } from './salesInventoryIntegrationService.js';
+import { apiClient } from './apiClient.js';
 
 class SalesService {
     /**
@@ -228,7 +229,29 @@ class SalesService {
                     pincode: data.shippingPincode || (customer.shippingAddress && customer.shippingAddress.pincode) || ''
                 },
                 trackingReference: data.trackingReference || '',
+                courierName: data.courierName || '',
+                docketNumber: data.docketNumber || '',
+                courierDate: data.courierDate || '',
+                courierCharges: parseFloat(data.courierCharges) || 0,
+                transportName: data.transportName || '',
+                lrNumber: data.lrNumber || '',
+                vehicleNumber: data.vehicleNumber || '',
+                driverName: data.driverName || '',
+                driverMobile: data.driverMobile || '',
+                freightCharges: parseFloat(data.freightCharges) || 0,
                 notes: data.deliveryNotes || ''
+            },
+
+            billingCompany: {
+                companyName: data.billingCompanyName || 'CLOTHERP Apparel Industries Pvt. Ltd.',
+                companyGstin: data.billingCompanyGstin || '24AABCC1234F1Z5',
+                companyPhone: data.billingCompanyPhone || '+91 79 4899 2200',
+                companyAddress: data.billingCompanyAddress || 'Plot 104-108, GIDC Apparel Park, Khokhra, Ahmedabad, Gujarat - 380008'
+            },
+            billingPerson: {
+                name: data.billingPersonName || user || 'Sales Staff',
+                role: data.billingPersonRole || 'SalesStaff',
+                phone: data.billingPersonPhone || ''
             },
 
             payments: paymentsList,
@@ -252,6 +275,30 @@ class SalesService {
                 }
             ]
         };
+
+        // Sync to SQL Server database via /api/sales
+        if (apiClient.getToken()) {
+            try {
+                await apiClient.post('/api/sales', {
+                    customerId: null,
+                    customerName: newSale.customerName,
+                    paymentMethod: (data.initialPaymentMethod || 'Cash'),
+                    discount: totals.overallDiscountAmount || 0,
+                    notes: newSale.notes || '',
+                    items: (newSale.items || []).map(i => ({
+                        productId: null,
+                        productName: i.productName,
+                        sku: i.sku || '',
+                        variant: i.variantName || `${i.color || ''} / ${i.size || ''}`,
+                        qty: parseInt(i.quantity || 1, 10),
+                        rate: parseFloat(i.sellingRate || 0),
+                        gstRate: parseFloat(i.gstRate || 5)
+                    }))
+                });
+            } catch (e) {
+                console.warn('SQL Server sale sync notice:', e.message);
+            }
+        }
 
         // If user chose to confirm immediately, trigger stock deduction
         if (data.confirmNow) {
@@ -440,8 +487,122 @@ class SalesService {
         return { success: true, sale: target, payment: paymentRecord };
     }
 
-    _delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
+    /**
+     * Edit Sale Order Details, Billing Person, Company Details, and Courier / Transport Logistics
+     */
+    async updateSaleDetails(id, updates = {}, user = 'Sales Staff') {
+        await this._delay(80);
+        const sales = salesStore.get(SALES_STORAGE_KEYS.SALES);
+        const target = sales.find(s => s.id === id || s.saleNumber === id || s.invoiceNumber === id);
+        if (!target) return { success: false, message: 'Sale order not found.' };
+
+        if (updates.customerName !== undefined && updates.customerName.trim()) target.customerName = updates.customerName.trim();
+        if (updates.customerMobile !== undefined) target.customerMobile = updates.customerMobile.trim();
+        if (updates.customerGstin !== undefined) target.customerGstin = updates.customerGstin.trim().toUpperCase();
+        if (updates.referenceNumber !== undefined) target.referenceNumber = updates.referenceNumber;
+        if (updates.saleDate !== undefined) target.saleDate = updates.saleDate;
+        if (updates.expectedDeliveryDate !== undefined) target.expectedDeliveryDate = updates.expectedDeliveryDate;
+        if (updates.notes !== undefined) target.notes = updates.notes;
+        if (updates.paymentMode !== undefined) target.paymentMode = updates.paymentMode;
+        if (updates.upiId !== undefined) target.upiId = updates.upiId.trim();
+
+        if (updates.billingCompany) {
+            target.billingCompany = { ...(target.billingCompany || {}), ...updates.billingCompany };
+        }
+        if (updates.billingPerson) {
+            target.billingPerson = { ...(target.billingPerson || {}), ...updates.billingPerson };
+        }
+        if (updates.delivery) {
+            target.delivery = {
+                ...(target.delivery || {}),
+                ...updates.delivery,
+                shippingAddress: {
+                    ...((target.delivery && target.delivery.shippingAddress) || {}),
+                    ...(updates.delivery.shippingAddress || {})
+                }
+            };
+        }
+
+        if (Array.isArray(updates.items) && updates.items.length > 0) {
+            const totals = taxService.calculatePurchaseTotals({
+                items: updates.items.map(i => ({
+                    ...i,
+                    rate: parseFloat(i.sellingRate || i.rate || 0),
+                    quantity: parseInt(i.quantity || 1, 10),
+                    discountVal: parseFloat(i.discountVal || 0),
+                    discountType: i.discountType || 'percent',
+                    gstRate: parseFloat(i.gstRate || 5)
+                })),
+                overallDiscountType: target.overallDiscountType || 'percent',
+                overallDiscountVal: target.overallDiscountVal || 0,
+                supplierState: target.customerState || 'Maharashtra'
+            });
+
+            target.items = totals.items.map((item, idx) => ({
+                id: item.id || `sitem_${target.id}_${idx + 1}`,
+                productId: item.productId || '',
+                productName: item.productName,
+                productVariantId: item.productVariantId || item.id || '',
+                variantName: item.variantName || '',
+                color: item.color || '',
+                size: item.size || '',
+                sku: item.sku || '',
+                barcode: item.barcode || '',
+                quantity: item.quantity,
+                sellingRate: item.rate,
+                discountType: item.discountType,
+                discountVal: item.discountVal,
+                discountAmount: item.discountAmount,
+                taxableAmount: item.taxableAmount,
+                gstRate: item.gstRate,
+                cgstRate: item.cgstRate,
+                cgstAmount: item.cgstAmount,
+                sgstRate: item.sgstRate,
+                sgstAmount: item.sgstAmount,
+                igstRate: item.igstRate,
+                igstAmount: item.igstAmount,
+                totalAmount: item.totalAmount
+            }));
+
+            target.totalGross = totals.totalGross;
+            target.totalItemDiscount = totals.totalItemDiscount;
+            target.subtotalTaxable = totals.subtotalTaxable;
+            target.overallDiscountAmount = totals.overallDiscountAmount;
+            target.finalTaxableAmount = totals.finalTaxableAmount;
+            target.cgstTotal = totals.cgstTotal;
+            target.sgstTotal = totals.sgstTotal;
+            target.igstTotal = totals.igstTotal;
+            target.totalTax = totals.totalTax;
+            target.grandTotal = totals.grandTotal;
+            target.totalQuantity = totals.totalQuantity;
+        }
+
+        if (updates.paidAmount !== undefined && !isNaN(parseFloat(updates.paidAmount))) {
+            target.paidAmount = Math.max(0, parseFloat(updates.paidAmount));
+        }
+
+        target.balanceAmount = Math.max(0, (target.grandTotal || 0) - (target.paidAmount || 0));
+        if ((target.paidAmount || 0) >= (target.grandTotal || 0) && (target.grandTotal || 0) > 0) {
+            target.paymentStatus = 'Paid';
+        } else if ((target.paidAmount || 0) > 0) {
+            target.paymentStatus = 'Partial';
+        } else {
+            target.paymentStatus = 'Unpaid';
+        }
+
+        target.activity = target.activity || [];
+        target.activity.unshift({
+            time: `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+            user: user,
+            action: updates.activityAction || `Updated sale details, products & logistics for ${target.saleNumber}`
+        });
+
+        salesStore.set(SALES_STORAGE_KEYS.SALES, sales);
+        return { success: true, sale: target };
+    }
+
+    _delay() {
+        return Promise.resolve();
     }
 }
 

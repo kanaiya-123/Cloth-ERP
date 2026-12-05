@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+        (function() {
+            try {
+                var stored = localStorage.getItem('clotherp_theme');
+                var isLight = stored === 'light' || (!stored && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+                var root = document.documentElement;
+                if (isLight) {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Sale Order — CLOTHERP Clothing Management Platform</title>
@@ -34,7 +53,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="./assets/css/style.css">
+    <link rel="stylesheet" href="./assets/css/style.css?v=5.1">
 </head>
 <body class="bg-[#090D16] text-slate-100 antialiased selection:bg-blue-600 selection:text-white bg-grid-pattern overflow-x-hidden min-h-screen">
 
@@ -314,10 +333,87 @@
                             </div>
                         </div>
 
+                        <!-- Courier / Transport Separate Fields -->
+                        <div id="saleCourierGroup" class="hidden p-3.5 rounded-xl bg-blue-950/20 border border-blue-800/40 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-blue-300 mb-1">Courier Company</label>
+                                <input type="text" id="inputSaleCourierName" placeholder="e.g. BlueDart / DTDC" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-blue-300 mb-1">Docket / AWB Number</label>
+                                <input type="text" id="inputSaleDocketNo" placeholder="e.g. BD-9920144" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-blue-300 mb-1">Courier Charges (₹)</label>
+                                <input type="number" min="0" step="0.01" id="inputSaleCourierCharges" value="0" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white font-mono">
+                            </div>
+                        </div>
+
+                        <div id="saleTransportGroup" class="hidden p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-800/40 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-emerald-300 mb-1">Transport / Roadlines Name</label>
+                                <input type="text" id="inputSaleTransportName" placeholder="e.g. Shree Transport" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-emerald-300 mb-1">LR Number</label>
+                                <input type="text" id="inputSaleLrNumber" placeholder="e.g. LR-123456" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-emerald-300 mb-1">Vehicle Number</label>
+                                <input type="text" id="inputSaleVehicleNo" placeholder="e.g. GJ-05-BT-4421" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white font-mono uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-emerald-300 mb-1">Driver Name</label>
+                                <input type="text" id="inputSaleDriverName" placeholder="Driver name" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-emerald-300 mb-1">Driver Mobile</label>
+                                <input type="text" id="inputSaleDriverMobile" placeholder="+91 98..." class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-emerald-300 mb-1">Freight Charges (₹)</label>
+                                <input type="number" min="0" step="0.01" id="inputSaleFreightCharges" value="0" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white font-mono">
+                            </div>
+                        </div>
+
                         <!-- Notes -->
                         <div class="space-y-1 pt-2">
                             <label for="inputSaleNotes" class="block text-xs font-semibold text-slate-300">Order Remarks / Delivery Instructions</label>
                             <textarea id="inputSaleNotes" rows="2" placeholder="Packaging instructions, delivery time window..." class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 6: BILLING PERSON & COMPANY DETAILS -->
+                    <div class="glass-card p-5 sm:p-6 rounded-2xl border border-slate-800 space-y-4">
+                        <div class="flex items-center space-x-2 text-xs font-bold text-white border-b border-slate-800 pb-3">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-mono text-[11px]">6</span>
+                            <span>Billing Person &amp; Company Details</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-300 mb-1">Company Name</label>
+                                <input type="text" id="inputSaleCompName" value="CLOTHERP Apparel Industries Pvt. Ltd." class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-300 mb-1">Company GSTIN</label>
+                                <input type="text" id="inputSaleCompGstin" value="24AABCC1234F1Z5" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-white font-mono uppercase">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-300 mb-1">Company Phone</label>
+                                <input type="text" id="inputSaleCompPhone" value="+91 79 4899 2200" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-white font-mono">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-300 mb-1">Billing Person Name</label>
+                                <input type="text" id="inputSaleBillingPerson" placeholder="Staff Name" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-300 mb-1">Billing Person Role</label>
+                                <input type="text" id="inputSaleBillingRole" value="SalesStaff" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-white">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-300 mb-1">Company Address</label>
+                                <input type="text" id="inputSaleCompAddr" value="Plot 104-108, GIDC Apparel Park, Khokhra, Ahmedabad, Gujarat - 380008" class="w-full px-3 py-2 bg-slate-950/80 border border-slate-700 rounded-xl text-white">
+                            </div>
                         </div>
                     </div>
 
@@ -409,7 +505,7 @@
         import { salesService } from './assets/js/services/salesService.js';
         import { taxService } from './assets/js/services/taxService.js';
         import { initSidebar } from './assets/js/components/sidebar.js';
-        import { initTopbar } from './assets/js/components/topbar.js';
+        import { initTopbar } from './assets/js/components/topbar.js?v=5.0';
         import { PERMISSIONS } from './assets/js/config/permissions.js';
 
         const user = requireAuth({ requiredPermission: PERMISSIONS.SALES_CREATE });
@@ -428,6 +524,19 @@
             if (window.lucide) lucide.createIcons();
 
             document.getElementById('inputSaleDate').value = new Date().toISOString().split('T')[0];
+            if (document.getElementById('inputSaleBillingPerson')) {
+                document.getElementById('inputSaleBillingPerson').value = user.name || '';
+                document.getElementById('inputSaleBillingRole').value = user.role || 'SalesStaff';
+            }
+            const delSelect = document.getElementById('selectDeliveryMethod');
+            if (delSelect) {
+                const syncDelGroups = () => {
+                    document.getElementById('saleCourierGroup')?.classList.toggle('hidden', delSelect.value !== 'Courier');
+                    document.getElementById('saleTransportGroup')?.classList.toggle('hidden', delSelect.value !== 'Transport');
+                };
+                delSelect.addEventListener('change', syncDelGroups);
+                syncDelGroups();
+            }
 
             await loadPrerequisites();
             attachFormEvents();
@@ -729,6 +838,21 @@
                 deliveryContactMobile: document.getElementById('inputDeliveryMobile').value.trim(),
                 shippingAddressLine1: document.getElementById('inputShippingAddr').value.trim(),
                 trackingReference: document.getElementById('inputTrackingRef').value.trim(),
+                courierName: document.getElementById('inputSaleCourierName').value.trim(),
+                docketNumber: document.getElementById('inputSaleDocketNo').value.trim(),
+                courierCharges: document.getElementById('inputSaleCourierCharges').value,
+                transportName: document.getElementById('inputSaleTransportName').value.trim(),
+                lrNumber: document.getElementById('inputSaleLrNumber').value.trim(),
+                vehicleNumber: document.getElementById('inputSaleVehicleNo').value.trim().toUpperCase(),
+                driverName: document.getElementById('inputSaleDriverName').value.trim(),
+                driverMobile: document.getElementById('inputSaleDriverMobile').value.trim(),
+                freightCharges: document.getElementById('inputSaleFreightCharges').value,
+                billingCompanyName: document.getElementById('inputSaleCompName').value.trim(),
+                billingCompanyGstin: document.getElementById('inputSaleCompGstin').value.trim(),
+                billingCompanyPhone: document.getElementById('inputSaleCompPhone').value.trim(),
+                billingCompanyAddress: document.getElementById('inputSaleCompAddr').value.trim(),
+                billingPersonName: document.getElementById('inputSaleBillingPerson').value.trim() || user.name,
+                billingPersonRole: document.getElementById('inputSaleBillingRole').value.trim() || user.role,
                 notes: document.getElementById('inputSaleNotes').value.trim()
             };
 

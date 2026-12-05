@@ -1,7 +1,8 @@
-// CLOTHERP - Purchase Orders Management Service
+// CLOTHERP - Purchase Orders Management Service (SQL Server Synced)
 import { purchaseStore, PURCHASE_STORAGE_KEYS } from './purchaseStore.js';
 import { taxService } from './taxService.js';
 import { supplierService } from './supplierService.js';
+import { apiClient } from './apiClient.js';
 
 class PurchaseService {
     /**
@@ -208,14 +209,31 @@ class PurchaseService {
             totalReceivedQuantity: 0,
 
             shipment: {
+                mode: data.shipmentMode || 'Transport',
                 transportName: data.transportName || '',
                 lrNumber: data.lrNumber || '',
                 vehicleNumber: data.vehicleNumber || '',
                 driverName: data.driverName || '',
                 driverMobile: data.driverMobile || '',
+                freightCharges: parseFloat(data.freightCharges) || 0,
+                courierName: data.courierName || '',
+                docketNumber: data.docketNumber || '',
+                courierCharges: parseFloat(data.courierCharges) || 0,
                 dispatchDate: data.dispatchDate || '',
                 expectedDeliveryDate: data.expectedDeliveryDate || '',
                 notes: data.shipmentNotes || ''
+            },
+
+            billingCompany: {
+                companyName: data.billingCompanyName || 'CLOTHERP Apparel Industries Pvt. Ltd.',
+                companyGstin: data.billingCompanyGstin || '24AABCC1234F1Z5',
+                companyPhone: data.billingCompanyPhone || '+91 79 4899 2200',
+                companyAddress: data.billingCompanyAddress || 'Plot 104-108, GIDC Apparel Park, Khokhra, Ahmedabad, Gujarat - 380008'
+            },
+            billingPerson: {
+                name: data.billingPersonName || user || 'Purchase Staff',
+                role: data.billingPersonRole || 'PurchaseStaff',
+                phone: data.billingPersonPhone || ''
             },
 
             trackingTimeline: [
@@ -242,6 +260,29 @@ class PurchaseService {
 
         purchases.unshift(newPurchase);
         purchaseStore.set(PURCHASE_STORAGE_KEYS.PURCHASES, purchases);
+
+        // Sync to SQL Server database via /api/purchases
+        if (apiClient.getToken()) {
+            try {
+                await apiClient.post('/api/purchases', {
+                    supplierName: newPurchase.supplierName,
+                    supplierEmail: supplier.email || '',
+                    expectedDelivery: newPurchase.expectedDeliveryDate || null,
+                    discount: totals.overallDiscountAmount || 0,
+                    notes: newPurchase.notes || '',
+                    items: (newPurchase.items || []).map(i => ({
+                        productId: null,
+                        productName: i.productName,
+                        sku: i.sku || '',
+                        qty: parseInt(i.quantity || 1, 10),
+                        rate: parseFloat(i.purchaseRate || 0),
+                        gstRate: parseFloat(i.gstRate || 5)
+                    }))
+                });
+            } catch (e) {
+                console.warn('SQL Server purchase sync notice:', e.message);
+            }
+        }
 
         return { success: true, purchase: newPurchase };
     }
@@ -392,8 +433,43 @@ class PurchaseService {
         return { success: true, purchase: target, payment: paymentRecord };
     }
 
-    _delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
+    /**
+     * Edit Purchase Order Details, Billing Person, Company Details, and Courier / Transport Logistics
+     */
+    async updatePurchaseDetails(id, updates = {}, user = 'Admin') {
+        await this._delay(120);
+        const purchases = purchaseStore.get(PURCHASE_STORAGE_KEYS.PURCHASES);
+        const target = purchases.find(p => p.id === id);
+        if (!target) return { success: false, message: 'Purchase order not found.' };
+
+        if (updates.referenceNumber !== undefined) target.referenceNumber = updates.referenceNumber;
+        if (updates.purchaseDate !== undefined) target.purchaseDate = updates.purchaseDate;
+        if (updates.expectedDeliveryDate !== undefined) target.expectedDeliveryDate = updates.expectedDeliveryDate;
+        if (updates.notes !== undefined) target.notes = updates.notes;
+
+        if (updates.billingCompany) {
+            target.billingCompany = { ...(target.billingCompany || {}), ...updates.billingCompany };
+        }
+        if (updates.billingPerson) {
+            target.billingPerson = { ...(target.billingPerson || {}), ...updates.billingPerson };
+        }
+        if (updates.shipment) {
+            target.shipment = { ...(target.shipment || {}), ...updates.shipment };
+        }
+
+        target.activity = target.activity || [];
+        target.activity.unshift({
+            time: `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+            user: user,
+            action: updates.activityAction || `Updated details & logistics for ${target.purchaseNumber}`
+        });
+
+        purchaseStore.set(PURCHASE_STORAGE_KEYS.PURCHASES, purchases);
+        return { success: true, purchase: target };
+    }
+
+    _delay() {
+        return Promise.resolve();
     }
 }
 

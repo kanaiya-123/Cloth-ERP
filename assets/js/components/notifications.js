@@ -57,7 +57,7 @@ export function initNotifications(containerId = 'notificationsMount') {
                                 You're all caught up! No new notifications.
                             </div>
                         ` : notifications.map(n => `
-                            <div class="p-3.5 hover:bg-slate-850 transition flex items-start space-x-3 cursor-pointer notif-item ${!n.isRead ? 'bg-slate-900/60' : 'opacity-65'}" data-id="${n.id}" data-url="${n.actionUrl || ''}">
+                            <div class="p-3.5 transition flex items-start space-x-3 cursor-pointer notif-item ${!n.isRead ? 'notif-unread bg-slate-900/40' : 'notif-read opacity-70'}" data-id="${n.id}" data-url="${n.actionUrl || ''}">
                                 <div class="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${
                                     n.priority === 'CRITICAL' ? 'bg-red-500/10 text-red-400 border border-red-500/20' :
                                     n.priority === 'HIGH' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
@@ -72,10 +72,10 @@ export function initNotifications(containerId = 'notificationsMount') {
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <div class="flex justify-between items-center mb-0.5">
-                                        <span class="text-xs font-bold text-slate-200 truncate">${n.title}</span>
-                                        <span class="text-[10px] text-slate-500 font-mono">${n.relativeTime}</span>
+                                        <span class="text-xs font-bold text-slate-200 truncate notif-item-title">${n.title}</span>
+                                        <span class="text-[10px] text-slate-500 font-mono notif-item-time">${n.relativeTime}</span>
                                     </div>
-                                    <p class="text-[11px] text-slate-400 leading-normal line-clamp-2">${n.message}</p>
+                                    <p class="text-[11px] text-slate-400 leading-normal line-clamp-2 notif-item-message">${n.message}</p>
                                 </div>
                             </div>
                         `).join('')}

@@ -21,12 +21,14 @@ const DEFAULT_COMPANY_SETTINGS = {
     pan: 'AABCC1234F',
     cin: 'U18101GJ2020PTC115482',
     bankDetails: {
-        bankName: 'HDFC Bank Ltd.',
-        accountName: 'CLOTHERP APPAREL INDUSTRIES PVT LTD',
-        accountNumber: '50200088991122',
-        ifscCode: 'HDFC0001244',
-        branch: 'Navrangpura Branch, Ahmedabad',
-        upiId: 'clotherp@hdfcbank'
+        bankName: 'Bank of Baroda',
+        accountName: 'KANAIYABHAI PRAHLADBHAI KHATRI',
+        accountNumber: '03210100041908',
+        ifscCode: 'BARB0ASARWA',
+        branch: 'Asarwa, Ahmedabad (Bethak, Asarwa Chakla, Gujarat)',
+        micrCode: '380012004',
+        branchPhone: '079-22136713 / 78341',
+        upiId: 'clotherp@barodampay'
     },
     termsInvoice: [
         'Goods once sold will be subject to company return policy.',
@@ -52,12 +54,25 @@ class CompanySettingsService {
         try {
             const raw = localStorage.getItem(COMPANY_SETTINGS_KEY);
             if (raw) {
-                return { ...DEFAULT_COMPANY_SETTINGS, ...JSON.parse(raw) };
+                const parsed = JSON.parse(raw);
+                const merged = {
+                    ...DEFAULT_COMPANY_SETTINGS,
+                    ...parsed,
+                    bankDetails: {
+                        ...DEFAULT_COMPANY_SETTINGS.bankDetails,
+                        ...(parsed.bankDetails || {})
+                    }
+                };
+                if (parsed.bankDetails && parsed.bankDetails.accountNumber === '50200088991122') {
+                    merged.bankDetails = { ...DEFAULT_COMPANY_SETTINGS.bankDetails };
+                    localStorage.setItem(COMPANY_SETTINGS_KEY, JSON.stringify(merged));
+                }
+                return merged;
             }
         } catch (e) {
             console.error('Error loading company settings:', e);
         }
-        return { ...DEFAULT_COMPANY_SETTINGS };
+        return { ...DEFAULT_COMPANY_SETTINGS, bankDetails: { ...DEFAULT_COMPANY_SETTINGS.bankDetails } };
     }
 
     getSettings() {
@@ -68,7 +83,15 @@ class CompanySettingsService {
     }
 
     updateSettings(newSettings) {
-        this.settings = { ...this.getSettings(), ...newSettings };
+        const current = this.getSettings();
+        this.settings = {
+            ...current,
+            ...newSettings,
+            bankDetails: {
+                ...(current.bankDetails || DEFAULT_COMPANY_SETTINGS.bankDetails),
+                ...(newSettings.bankDetails || {})
+            }
+        };
         try {
             localStorage.setItem(COMPANY_SETTINGS_KEY, JSON.stringify(this.settings));
         } catch (e) {
